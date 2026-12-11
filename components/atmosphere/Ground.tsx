@@ -1,0 +1,106 @@
+'use client';
+
+import { useEffect, useMemo, useRef } from 'react';
+import { MeshReflectorMaterial } from '@react-three/drei';
+import { InstancedMesh, LatheGeometry, Object3D, Vector2 } from 'three';
+import { experience } from '@/lib/store';
+import { materials } from '@/components/objects/materials';
+
+interface FloorProps {
+  position?: [number, number, number];
+  size?: number;
+}
+
+/** Polished dark marble floor; mirror reflections on capable devices. */
+export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
+  const high = experience.quality === 'high';
+  return (
+    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[size, size]} />
+      {high ? (
+        <MeshReflectorMaterial
+          blur={[320, 90]}
+          resolution={512}
+          mixBlur={1}
+          mixStrength={1.6}
+          roughness={0.75}
+          depthScale={0.9}
+          minDepthThreshold={0.4}
+          maxDepthThreshold={1.3}
+          color="#1a0f1d"
+          metalness={0.55}
+          mirror={0.55}
+        />
+      ) : (
+        <meshStandardMaterial color="#1c1020" roughness={0.32} metalness={0.5} />
+      )}
+    </mesh>
+  );
+}
+
+function columnProfile(): Vector2[] {
+  const pts: [number, number][] = [
+    [0, 0], [0.62, 0], [0.62, 0.18], [0.52, 0.24], [0.5, 0.36], [0.42, 0.42],
+    [0.38, 0.5], [0.36, 5.3], [0.42, 5.4], [0.5, 5.55], [0.6, 5.7], [0.66, 5.82], [0.66, 5.95], [0, 5.95],
+  ];
+  return pts.map(([x, y]) => new Vector2(x, y));
+}
+
+function balusterProfile(): Vector2[] {
+  const pts: [number, number][] = [
+    [0, 0], [0.11, 0], [0.11, 0.06], [0.07, 0.1], [0.06, 0.2], [0.12, 0.38], [0.13, 0.48],
+    [0.08, 0.62], [0.05, 0.74], [0.07, 0.8], [0.1, 0.84], [0.1, 0.9], [0, 0.9],
+  ];
+  return pts.map(([x, y]) => new Vector2(x, y));
+}
+
+interface ColumnProps {
+  position: [number, number, number];
+  scale?: number;
+}
+
+/** Classical marble column. */
+export function Column({ position, scale = 1 }: ColumnProps) {
+  const geometry = useMemo(() => new LatheGeometry(columnProfile(), 40), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} material={materials.marble()} position={position} scale={scale} castShadow receiveShadow />;
+}
+
+interface BalustradeProps {
+  position: [number, number, number];
+  width: number;
+  rotationY?: number;
+}
+
+/** Marble railing with turned balusters (instanced). */
+export function Balustrade({ position, width, rotationY = 0 }: BalustradeProps) {
+  const ref = useRef<InstancedMesh>(null);
+  const count = Math.floor(width / 0.34);
+  const geometry = useMemo(() => new LatheGeometry(balusterProfile(), 16), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useEffect(() => {
+    const m = ref.current;
+    if (!m) return;
+    const d = new Object3D();
+    for (let i = 0; i < count; i++) {
+      d.position.set(-width / 2 + (i + 0.5) * (width / count), 0.12, 0);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  }, [count, width]);
+
+  const marble = materials.marble();
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh material={marble} position={[0, 0.06, 0]} receiveShadow>
+        <boxGeometry args={[width, 0.12, 0.42]} />
+      </mesh>
+      <instancedMesh ref={ref} args={[geometry, marble, count]} castShadow />
+      <mesh material={marble} position={[0, 1.08, 0]} castShadow>
+        <boxGeometry args={[width, 0.12, 0.46]} />
+      </mesh>
+    </group>
+  );
+}

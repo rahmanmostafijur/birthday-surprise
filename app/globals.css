@@ -1,0 +1,64 @@
+:root {
+  --plum: #170d22;
+  --navy: #11182e;
+  --dark-rose: #64243c;
+  --rose-gold: #c99078;
+  --gold: #e8bb72;
+  --amber: #ffcb83;
+  --blush: #f4c7cd;
+  --cream: #fff0df;
+
+  --font-serif: 'Playfair Display', 'Times New Roman', serif;
+  --font-script: 'Dancing Script', 'Brush Script MT', cursive;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gold-gradient: linear-gradient(180deg, #fff3d6 0%, #f4d091 38%, #e2a866 70%, #c98a5a 100%);
+  --hairline: rgba(232, 187, 114, 0.55);
+  --glass: rgba(30, 16, 36, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--plum);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(232, 187, 114, 0.35);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
