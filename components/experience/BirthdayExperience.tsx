@@ -15,6 +15,10 @@ import { ScrollProgress } from '@/components/ui/ScrollProgress';
 import { FlashOverlay } from '@/components/ui/FlashOverlay';
 import { GiftReveal } from '@/components/ui/GiftReveal';
 import { Loader } from '@/components/ui/Loader';
+import { DimVeil, WishController } from '@/components/ui/WishController';
+import { KeyHunt } from '@/components/ui/KeyHunt';
+import { SecretChapter } from '@/components/ui/SecretChapter';
+import { hasAllKeys, keyStore } from '@/lib/keys';
 
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), { ssr: false });
 const Canvas3D = memo(ExperienceCanvas);
@@ -87,6 +91,11 @@ export default function BirthdayExperience() {
   const onReady = useCallback(() => setReady(true), []);
   const openGift = useCallback(() => setGiftOpen(true), []);
   const closeGift = useCallback(() => setGiftOpen(false), []);
+  const [secretOpen, setSecretOpen] = useState(false);
+  const openSecret = useCallback(() => {
+    if (hasAllKeys(keyStore.get())) setSecretOpen(true);
+  }, []);
+  const closeSecret = useCallback(() => setSecretOpen(false), []);
 
   if (mode === 'static') {
     return (
@@ -103,11 +112,17 @@ export default function BirthdayExperience() {
       <ScreenReaderStory />
       {mode === 'webgl' && <Canvas3D onReady={onReady} />}
       <FlashOverlay />
-      <IntroLayer />
-      <StoryOverlay />
-      <ReasonsOverlay />
-      <FinaleOverlay onOpenGift={openGift} />
-      <ScrollProgress />
+      <div className={`journey-overlays ${secretOpen ? 'journey-overlays-hidden' : ''}`} inert={secretOpen}>
+        <IntroLayer />
+        <StoryOverlay />
+        <ReasonsOverlay />
+        <FinaleOverlay onOpenGift={openGift} />
+        <WishController />
+        <KeyHunt onUnlock={openSecret} />
+        <ScrollProgress />
+      </div>
+      <DimVeil />
+      <SecretChapter open={secretOpen} onClosed={closeSecret} />
       <MusicButton />
       <ScrollController locked={locked || !ready} />
       <GiftReveal open={giftOpen} onClose={closeGift} />

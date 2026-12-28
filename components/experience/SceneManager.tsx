@@ -13,9 +13,11 @@ import { BirthdayRevealScene } from '@/components/scenes/BirthdayRevealScene';
 import { OurStoryScene } from '@/components/scenes/OurStoryScene';
 import { ReasonsScene } from '@/components/scenes/ReasonsScene';
 import { FinaleScene } from '@/components/scenes/FinaleScene';
+import { SecretScene } from '@/components/scenes/SecretScene';
 import { CameraRig } from './CameraRig';
 import { LightRig } from './LightRig';
 import { ScreenAnchor } from './ScreenAnchor';
+import { KeyProjector } from './KeyProjector';
 import { isSceneActive, type SceneKey } from '@/lib/timeline';
 import { experience } from '@/lib/store';
 
@@ -30,7 +32,18 @@ interface SceneGroupProps {
 function SceneGroup({ scene, children }: SceneGroupProps) {
   const ref = useRef<Group>(null);
   useFrame(() => {
-    if (ref.current) ref.current.visible = !compiled || isSceneActive(experience.progress, scene, 0.012);
+    if (ref.current) {
+      ref.current.visible = !compiled || (!experience.secret.active && isSceneActive(experience.progress, scene, 0.012));
+    }
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+/** The secret chapter: rendered only while its sequence is playing. */
+function SecretGroup({ children }: { children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.visible = !compiled || experience.secret.active;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -87,6 +100,7 @@ export function SceneManager({ onReady }: SceneManagerProps) {
       <CameraRig portrait={portrait} />
       <LightRig portrait={portrait} />
       <ScreenAnchor />
+      <KeyProjector />
       <FlameClock />
 
       <Sky />
@@ -100,6 +114,7 @@ export function SceneManager({ onReady }: SceneManagerProps) {
       <SceneGroup scene="story"><OurStoryScene key={String(portrait)} /></SceneGroup>
       <SceneGroup scene="reasons"><ReasonsScene key={String(portrait)} /></SceneGroup>
       <SceneGroup scene="finale"><FinaleScene /></SceneGroup>
+      <SecretGroup><SecretScene /></SecretGroup>
 
       <Precompile onReady={onReady} />
     </>

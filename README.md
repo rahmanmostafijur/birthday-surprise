@@ -1,6 +1,6 @@
 # For Priya
 
-An interactive 3D birthday surprise you scroll through, in five chapters: the locked heart, the birthday reveal, our story, reasons I love you, and the gift.
+An interactive 3D birthday surprise you scroll through, in five chapters: the locked heart, the birthday reveal, our story, reasons I love you, and the gift. Along the way there are candles to blow out, a sealed letter, and five hidden golden keys that unlock a secret sixth chapter.
 
 Built with Next.js (App Router), React Three Fiber, drei and GSAP ScrollTrigger.
 
@@ -25,7 +25,10 @@ Everything she sees comes from one file: [config/birthday.ts](config/birthday.ts
 | Intro text | `intro` |
 | The five memories | `story.memories` (`image`, `alt`, `date`, `title`, `caption`) |
 | Reasons | `reasons` (the featured one is shown up close) |
-| Love letter | `letter` |
+| Love letter | `letter` (text, envelope label, seal hint, optional `voice`) |
+| Candle wish | `wish` (prompt, button labels, privacy note, success line) |
+| Golden keys | `keys` (found message, label of the button that opens the secret chapter) |
+| Secret chapter | `secret` (unlock line, heading, `photo`, message, optional `voice`, final message) |
 | Music | `music.src` |
 | Final gift | `gift` (photo, title, message, signature) |
 | Footer | `footer` |
@@ -45,10 +48,42 @@ Add your song at `public/audio/our-song.mp3`, or point `music.src` at another fi
 - The countdown targets the next `birthday` in its `timeZone` (Asia/Dhaka by default). On the day itself it shows the "arrived" line.
 - `lockUntilBirthday: true` keeps the page on the countdown until the birthday. Add `?preview` to the URL to see the whole experience anyway.
 
+## Surprises
+
+### Blow out the candles
+
+In the birthday chapter she is asked to make a wish. **Blow into the microphone** asks for microphone permission only when she taps it. The page then listens for the sound of breath and the candles go out one by one. The audio is analysed live in the browser: nothing is recorded, stored or uploaded, and the microphone is released as soon as the candles are out or she scrolls away. **Or tap to blow** does the same without the microphone.
+
+### Five golden keys
+
+A small golden key is hidden in each of the five chapters. Tapping one collects it, and a discreet row of keys in the top-left corner tracks how many she has found. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the secret chapter opens, and it can be reopened later from the key row. There is no other way into it.
+
+To start the hunt again while testing, open the page with `?reset-surprises`.
+
+### Voice recordings
+
+Both letters can be read aloud in your own voice. Record yourself and save the files as:
+
+- `public/audio/letter-voice.mp3` for the love letter (`letter.voice`)
+- `public/audio/secret-voice.mp3` for the secret chapter (`secret.voice`)
+
+Each recording gets a small golden play/pause button (its text is the voice's `label`) plus a replay button. Nothing ever plays on its own, and the music quietens while she listens. Until a file exists its button stays hidden and the letter works as normal. Restart `npm start` after adding a file, because the production server only picks up new files in `public/` when it starts.
+
+While the voice plays, the line being read is highlighted. The timing is estimated from the length of each line. For exact timing, add `cues`: the second at which each line starts in the recording, in order (salutation, each paragraph, then the closing).
+
+```ts
+voice: { src: '/audio/letter-voice.mp3', label: 'Hear me read it', cues: [0, 3.2, 8.5, 14, 19.6, 22.4, 27] },
+```
+
+### Secret chapter photo
+
+`secret.photo` is the large framed picture in the secret room. `public/images/memories/secret.svg` is a placeholder; replace it with your own photo (portrait 4:5 looks best).
+
 ## Accessibility and fallbacks
 
-- Without WebGL, a static, fully styled version of the page is shown with the same content.
-- With *prefers-reduced-motion*, camera and particle motion are reduced.
+- Without WebGL, a static, fully styled version of the page is shown with the same content (the keys, candle wish and secret chapter need the 3D scene, so they are not part of it).
+- With *prefers-reduced-motion*, camera and particle motion are reduced, and the surprise animations play shorter and calmer.
+- Keys, the wax seal, the voice buttons and the secret chapter all work from the keyboard. Escape leaves the secret chapter.
 - All story text is also available to screen readers.
 
 ## Fonts

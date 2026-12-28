@@ -23,6 +23,39 @@ export interface ExperienceState {
   pointer: { x: number; y: number };
   /** DOM elements positioned from 3D world points (see ScreenAnchor). */
   anchors: Map<string, HTMLElement>;
+  /** 0..1: how much the whole world is darkened (lights and the DOM veil). */
+  dim: number;
+  /** Extra golden light added to the hero light (wish celebration). */
+  glow: number;
+  wish: WishState;
+  secret: SecretState;
+  /** Id of the hidden key currently hovered or focused, if any. */
+  keyHover: string | null;
+}
+
+export interface WishState {
+  /** Live blowing strength 0..1: flames lean and flicker. */
+  wind: number;
+  /** Accumulated breath 0..1: candles go out one by one as it rises. */
+  progress: number;
+  /** Golden celebration burst, 0..1. */
+  burst: number;
+}
+
+/** Beats of the secret-chapter sequence, each 0..1, driven by SecretDirector. */
+export interface SecretState {
+  /** True while the camera is in the secret world (main chapters hidden). */
+  active: boolean;
+  keys: number;
+  merge: number;
+  door: number;
+  insert: number;
+  open: number;
+  flood: number;
+  /** Position along the secret camera path, 0..1. */
+  cam: number;
+  /** The room comes alive (photo light, candles), 0..1. */
+  room: number;
 }
 
 export const experience: ExperienceState = {
@@ -33,7 +66,16 @@ export const experience: ExperienceState = {
   motion: 1,
   pointer: { x: 0, y: 0 },
   anchors: new Map(),
+  dim: 0,
+  glow: 0,
+  wish: { wind: 0, progress: 0, burst: 0 },
+  secret: { active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0 },
+  keyHover: null,
 };
+
+export function resetSecret(): void {
+  Object.assign(experience.secret, { active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0 });
+}
 
 export function registerAnchor(name: string, el: HTMLElement | null): void {
   if (el) experience.anchors.set(name, el);

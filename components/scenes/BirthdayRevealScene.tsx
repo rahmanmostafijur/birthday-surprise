@@ -7,6 +7,8 @@ import { Group, Mesh } from 'three';
 import { BirthdayCake } from '@/components/objects/BirthdayCake';
 import { FloatingBalloons, type BalloonSpec } from '@/components/objects/FloatingBalloons';
 import { Confetti } from '@/components/objects/Confetti';
+import { WishBurst } from '@/components/objects/WishBurst';
+import { HiddenKey } from '@/components/objects/GoldenKey';
 import { RoseCluster } from '@/components/objects/RoseCluster';
 import { CandleGroup, type CandleSpec } from '@/components/objects/Candle';
 import { Floor } from '@/components/atmosphere/Ground';
@@ -103,6 +105,8 @@ export function BirthdayRevealScene() {
         <BirthdayCake />
       </group>
 
+      <WishBurst position={[0, PEDESTAL_TOP + 1.9, 0]} />
+
       <FloatingBalloons balloons={BALLOONS} />
       <Confetti />
 
@@ -111,6 +115,8 @@ export function BirthdayRevealScene() {
       <RoseCluster position={[-4.6, FLOOR_Y, -0.6]} count={12} radius={1.0} height={0.4} seed={41} variant="pink" />
       <RoseCluster position={[4.6, FLOOR_Y, -0.6]} count={12} radius={1.0} height={0.4} seed={43} variant="pink" />
       <CandleGroup candles={CANDLES} />
+      {/* Hidden key 2: resting among the roses beside the cake. */}
+      <HiddenKey id="reveal" position={[0.62, PEDESTAL_TOP + 0.95, 0.78]} rotation={[-0.35, 0.5, 0.55]} scale={0.24} />
 
       <Floor position={[0, FLOOR_Y, -2]} />
     </group>

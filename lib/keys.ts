@@ -1,0 +1,100 @@
+/**
+ * The five hidden golden keys: which exist, which have been found, and how
+ * progress is persisted. Pure helpers are separated from the browser store so
+ * they can be unit tested.
+ */
+
+export const KEY_IDS = ['intro', 'reveal', 'story', 'reasons', 'finale'] as const;
+
+export type KeyId = (typeof KEY_IDS)[number];
+
+export const STORAGE_KEY = 'priya-birthday:keys:v1';
+
+const isKeyId = (v: unknown): v is KeyId => typeof v === 'string' && (KEY_IDS as readonly string[]).includes(v);
+
+/** Parses stored progress, ignoring anything malformed or unknown. */
+export function parseKeys(raw: string | null): readonly KeyId[] {
+  if (!raw) return [];
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return KEY_IDS.filter((id) => data.some((v) => v === id && isKeyId(v)));
+  } catch {
+    return [];
+  }
+}
+
+export function serializeKeys(keys: readonly KeyId[]): string {
+  return JSON.stringify(KEY_IDS.filter((id) => keys.includes(id)));
+}
+
+/** Returns a new list including `id` (in canonical order), or the same list if already present. */
+export function collectKey(keys: readonly KeyId[], id: KeyId): readonly KeyId[] {
+  if (keys.includes(id)) return keys;
+  return KEY_IDS.filter((k) => k === id || keys.includes(k));
+}
+
+export const hasAllKeys = (keys: readonly KeyId[]): boolean => KEY_IDS.every((id) => keys.includes(id));
+
+/* ───────────── Browser store ───────────── */
+
+type Listener = () => void;
+
+const EMPTY: readonly KeyId[] = [];
+let current: readonly KeyId[] = EMPTY;
+let loaded = false;
+const listeners = new Set<Listener>();
+
+function load(): void {
+  if (loaded || typeof window === 'undefined') return;
+  loaded = true;
+  try {
+    if (new URLSearchParams(window.location.search).has('reset-surprises')) {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
+    current = parseKeys(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    current = EMPTY;
+  }
+}
+
+function emit(): void {
+  listeners.forEach((l) => l());
+}
+
+export const keyStore = {
+  get(): readonly KeyId[] {
+    load();
+    return current;
+  },
+  getServer(): readonly KeyId[] {
+    return EMPTY;
+  },
+  subscribe(listener: Listener): () => void {
+    listeners.add(listener);
+    const onStorage = (e: StorageEvent): void => {
+      if (e.key !== STORAGE_KEY) return;
+      current = parseKeys(e.newValue);
+      emit();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener('storage', onStorage);
+    };
+  },
+  /** Marks a key as found. Returns true if it was newly collected. */
+  collect(id: KeyId): boolean {
+    load();
+    const next = collectKey(current, id);
+    if (next === current) return false;
+    current = next;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, serializeKeys(next));
+    } catch {
+      // Private mode or full storage: progress still works for this visit.
+    }
+    emit();
+    return true;
+  },
+};

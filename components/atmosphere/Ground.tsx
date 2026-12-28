@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { MeshReflectorMaterial } from '@react-three/drei';
-import { InstancedMesh, LatheGeometry, Object3D, Vector2 } from 'three';
+import { InstancedMesh, LatheGeometry, Mesh, Object3D, Vector2 } from 'three';
 import { experience } from '@/lib/store';
 import { materials } from '@/components/objects/materials';
 
@@ -11,13 +12,35 @@ interface FloorProps {
   size?: number;
 }
 
-/** Polished dark marble floor; mirror reflections on capable devices. */
+/** True when the object and every ancestor are visible. */
+function isShown(object: Object3D | null): boolean {
+  for (let node = object; node; node = node.parent) if (!node.visible) return false;
+  return true;
+}
+
+/**
+ * Polished dark marble floor; mirror reflections on capable devices.
+ * The mirror re-renders the whole scene every frame even when its chapter is
+ * hidden, so it is mounted only while the floor's chapter is on screen.
+ */
 export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
   const high = experience.quality === 'high';
+  const mesh = useRef<Mesh>(null);
+  const shownRef = useRef(high);
+  const [mirrored, setMirrored] = useState(high);
+
+  useFrame(() => {
+    if (!high || !mesh.current) return;
+    const shown = isShown(mesh.current.parent);
+    if (shown === shownRef.current) return;
+    shownRef.current = shown;
+    setMirrored(shown);
+  });
+
   return (
-    <mesh position={position} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <mesh ref={mesh} position={position} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[size, size]} />
-      {high ? (
+      {mirrored ? (
         <MeshReflectorMaterial
           blur={[320, 90]}
           resolution={512}

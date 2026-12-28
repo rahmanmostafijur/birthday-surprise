@@ -1,7 +1,8 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
 import { SceneManager } from './SceneManager';
 import { Effects } from './Effects';
@@ -24,10 +25,13 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
+  const maxDpr = BUDGET[experience.quality].dpr;
+  const [dpr, setDpr] = useState<number>(maxDpr);
+
   return (
     <Canvas
       shadows="percentage"
-      dpr={[1, BUDGET[experience.quality].dpr]}
+      dpr={[1, dpr]}
       camera={{ fov: 40, near: 0.1, far: 900, position: [0, 0.35, 9.6] }}
       gl={{
         antialias: false,
@@ -41,6 +45,13 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
     >
       <color attach="background" args={['#0d0816']} />
       <fogExp2 attach="fog" args={['#21102a', 0.036]} />
+      {/* Slower devices step the resolution down rather than drop frames. */}
+      <PerformanceMonitor
+        flipflops={3}
+        onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
+        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
+        onFallback={() => setDpr(1)}
+      />
       <Suspense fallback={null}>
         <SceneManager onReady={onReady} />
         <Effects />

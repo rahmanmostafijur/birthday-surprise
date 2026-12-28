@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import { getWorld, progressToCurveParam } from '@/lib/world';
+import { getSecretCameraKeys } from '@/lib/secretWorld';
 import { experience } from '@/lib/store';
 
 interface CameraRigProps {
@@ -13,10 +14,13 @@ interface CameraRigProps {
 /** Flies the camera along keyframed curves driven by scroll progress. */
 export function CameraRig({ portrait }: CameraRigProps) {
   const world = getWorld(portrait);
+  const secretKeys = useMemo(() => getSecretCameraKeys(portrait), [portrait]);
   const curves = useMemo(() => ({
     pos: new CatmullRomCurve3(world.cameraKeys.map((k) => new Vector3(...k.pos)), false, 'centripetal'),
     look: new CatmullRomCurve3(world.cameraKeys.map((k) => new Vector3(...k.look)), false, 'centripetal'),
-  }), [world]);
+    secretPos: new CatmullRomCurve3(secretKeys.map((k) => new Vector3(...k.pos)), false, 'centripetal'),
+    secretLook: new CatmullRomCurve3(secretKeys.map((k) => new Vector3(...k.look)), false, 'centripetal'),
+  }), [world, secretKeys]);
 
   const pos = useMemo(() => new Vector3(), []);
   const look = useMemo(() => new Vector3(), []);
@@ -28,9 +32,15 @@ export function CameraRig({ portrait }: CameraRigProps) {
       cam.fov = world.fov;
       cam.updateProjectionMatrix();
     }
-    const u = progressToCurveParam(world.cameraKeys, experience.progress);
-    curves.pos.getPoint(u, pos);
-    curves.look.getPoint(u, look);
+    if (experience.secret.active) {
+      const s = progressToCurveParam(secretKeys, experience.secret.cam);
+      curves.secretPos.getPoint(s, pos);
+      curves.secretLook.getPoint(s, look);
+    } else {
+      const u = progressToCurveParam(world.cameraKeys, experience.progress);
+      curves.pos.getPoint(u, pos);
+      curves.look.getPoint(u, look);
+    }
 
     // Gentle pointer parallax, eased so it never fights the scroll motion.
     const k = 1 - Math.exp(-delta * 2.5);

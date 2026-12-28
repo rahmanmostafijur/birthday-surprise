@@ -11,6 +11,23 @@ export interface Memory {
   caption: string;
 }
 
+/**
+ * A personally recorded voice message. If the file at `src` does not exist,
+ * the play button is simply hidden and the text is shown on its own.
+ */
+export interface VoiceRecording {
+  /** Path under /public, e.g. "/audio/letter-voice.mp3". */
+  src: string;
+  /** Text beside the play button, e.g. "Hear me read it". */
+  label: string;
+  /**
+   * Optional start time (in seconds) of each paragraph in the recording, used
+   * to follow along in the text. Without it, timing is estimated from the
+   * length of each paragraph.
+   */
+  cues?: number[];
+}
+
 export interface BirthdayDate {
   /** 1–12 */
   month: number;
@@ -57,6 +74,37 @@ export interface BirthdayConfig {
     paragraphs: string[];
     closing: string;
     signature: string;
+    /** Shown on the folded letter before the wax seal is broken. */
+    envelopeLabel: string;
+    sealHint: string;
+    voice: VoiceRecording;
+  };
+  wish: {
+    prompt: string;
+    micButton: string;
+    tapButton: string;
+    privacyNote: string;
+    listening: string;
+    micUnavailable: string;
+    success: string;
+  };
+  keys: {
+    /** Toast shown each time a key is found. */
+    foundMessage: string;
+    /** Label of the indicator button once all keys are found. */
+    enterSecretLabel: string;
+  };
+  secret: {
+    /** Shown while the heart-shaped door appears. */
+    unlockLine: string;
+    heading: string;
+    subheading: string;
+    photo: string;
+    photoAlt: string;
+    message: { salutation: string; paragraphs: string[]; closing: string };
+    voice: VoiceRecording;
+    finalMessage: string;
+    backLabel: string;
   };
   music: {
     /** Path under /public. If the file is missing a soft music-box melody plays instead. */

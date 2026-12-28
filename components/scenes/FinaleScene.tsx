@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { PlaneGeometry } from 'three';
 import { LuxuryGiftBox } from '@/components/objects/LuxuryGiftBox';
+import { HiddenKey } from '@/components/objects/GoldenKey';
 import { VelvetTable } from '@/components/objects/VelvetTable';
 import { CandleGroup, type CandleSpec } from '@/components/objects/Candle';
 import { RoseCluster } from '@/components/objects/RoseCluster';
@@ -24,8 +25,13 @@ const CANDLES: CandleSpec[] = [
   { position: [2.5, FLOOR_Y, 1.9], height: 0.45, radius: 0.12 },
 ];
 
-/** Heavy velvet drapes far behind the table. */
-function Drapes() {
+interface DrapesProps {
+  position?: [number, number, number];
+  rotationY?: number;
+}
+
+/** Heavy velvet drapes (far behind the table here; also used in the secret chapter). */
+export function Drapes({ position = [0, FLOOR_Y + 6, -9], rotationY = 0 }: DrapesProps) {
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(26, 12, 220, 1);
     const pos = g.attributes.position;
@@ -37,7 +43,7 @@ function Drapes() {
     return g;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} material={materials.velvet()} position={[0, FLOOR_Y + 6, -9]} receiveShadow />;
+  return <mesh geometry={geometry} material={materials.velvet()} position={position} rotation-y={rotationY} receiveShadow />;
 }
 
 /** Chapter 5: the gift on a velvet table. */
@@ -64,6 +70,8 @@ export function FinaleScene() {
       <Column position={[5.6, FLOOR_Y, -4.5]} />
 
       <CandleGroup candles={CANDLES} />
+      {/* Hidden key 5: lying on the velvet table beside the gift box. */}
+      <HiddenKey id="finale" position={[0.8, TABLE_TOP + 0.1, 0.6]} rotation={[-1.1, 0.2, 0.7]} scale={0.26} />
     </group>
   );
 }

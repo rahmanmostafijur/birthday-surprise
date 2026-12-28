@@ -3,20 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { birthdayConfig } from '@/config/birthday';
 import { createMusicBox, type MusicBox } from '@/lib/musicBox';
+import { DUCK_EVENT, audioFileAvailable, isMusicDucked } from '@/lib/audio';
 import styles from './ui.module.css';
 
 type Source = 'file' | 'musicBox';
 
-/** Checks that the configured song exists before trying to stream it. */
-async function songAvailable(src: string): Promise<boolean> {
-  try {
-    const res = await fetch(src, { method: 'HEAD' });
-    const type = res.headers.get('content-type') ?? '';
-    return res.ok && (type.startsWith('audio/') || type === 'application/octet-stream');
-  } catch {
-    return false;
-  }
-}
+/** Background music drops to this share of its volume while a recorded voice plays. */
+const DUCKED = 0.15;
 
 /**
  * Floating music toggle. Never autoplays: audio starts only on click. If the
@@ -35,9 +28,22 @@ export function MusicButton() {
     box.current?.dispose();
   }, []);
 
+  // Soften the music while a recorded voice message is playing.
+  useEffect(() => {
+    const onDuck = (e: Event): void => {
+      const volume = (e as CustomEvent<boolean>).detail ? music.volume * DUCKED : music.volume;
+      if (audio.current) audio.current.volume = volume;
+      box.current?.setVolume(volume);
+    };
+    window.addEventListener(DUCK_EVENT, onDuck);
+    return () => window.removeEventListener(DUCK_EVENT, onDuck);
+  }, [music.volume]);
+
   const start = useCallback(async () => {
+    // A voice message may already be playing: begin softened if so.
+    const volume = isMusicDucked() ? music.volume * DUCKED : music.volume;
     if (source.current === null) {
-      source.current = (await songAvailable(music.src)) ? 'file' : 'musicBox';
+      source.current = (await audioFileAvailable(music.src)) ? 'file' : 'musicBox';
       if (source.current === 'musicBox') {
         setNote(`Playing a music box tune. Add your song at /public${music.src} to replace it.`);
         window.setTimeout(() => setNote(null), 5000);
@@ -47,8 +53,8 @@ export function MusicButton() {
       if (!audio.current) {
         audio.current = new Audio(music.src);
         audio.current.loop = true;
-        audio.current.volume = music.volume;
       }
+      audio.current.volume = volume;
       try {
         await audio.current.play();
         return;
@@ -56,7 +62,8 @@ export function MusicButton() {
         source.current = 'musicBox';
       }
     }
-    box.current ??= createMusicBox(music.volume);
+    box.current ??= createMusicBox(volume);
+    box.current.setVolume(volume);
     await box.current.play();
   }, [music]);
 

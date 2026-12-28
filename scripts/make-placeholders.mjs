@@ -129,9 +129,28 @@ const scenes = {
     ${bokeh(23, 20, '#ffcb83', 880, 1150)}
     ${couple(640, 960, 560, '#0c050a')}`,
     `<linearGradient id="bg6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11182e"/><stop offset="0.7" stop-color="#3a1a40"/><stop offset="1" stop-color="#64243c"/></linearGradient>`),
+
+  // Secret chapter: a candlelit embrace beneath a heart of lights.
+  'secret.svg': svg(`
+    <rect width="${S}" height="${S}" fill="url(#bg7)"/>
+    ${bokeh(29, 60, '#ffcb83', 80, 760)}
+    ${Array.from({ length: 36 }, (_, i) => {
+      const t = (i / 36) * Math.PI * 2;
+      const x = 600 + 16 * Math.pow(Math.sin(t), 3) * 22;
+      const y = 470 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 22;
+      return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="8" fill="#ffe8b8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="26" fill="#ffcb83" opacity="0.4" filter="url(#blur)"/>`;
+    }).join('')}
+    <ellipse cx="600" cy="560" rx="360" ry="300" fill="#ffcf8a" opacity="0.22" filter="url(#soft)"/>
+    <rect y="960" width="${S}" height="240" fill="#2a0f1c"/>
+    ${Array.from({ length: 9 }, (_, i) => `<rect x="${120 + i * 120}" y="${930 - (i % 3) * 18}" width="18" height="${40 + (i % 3) * 18}" fill="#f6e3c6"/><circle cx="${129 + i * 120}" cy="${920 - (i % 3) * 18}" r="22" fill="#ffcb83" opacity="0.55" filter="url(#blur)"/>`).join('')}
+    ${couple(600, 1000, 600, '#140610')}`,
+    `<linearGradient id="bg7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1430"/><stop offset="0.6" stop-color="#5a2040"/><stop offset="1" stop-color="#2a0f1c"/></linearGradient>`),
 };
 
+// Optional file names on the command line limit which placeholders are written.
+const only = process.argv.slice(2);
 for (const [file, content] of Object.entries(scenes)) {
+  if (only.length > 0 && !only.includes(file)) continue;
   writeFileSync(`${OUT}/${file}`, content);
   console.log(`placeholder: ${OUT}/${file}`);
 }

@@ -15,7 +15,11 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
-import { FloatingPhotoFrame } from '@/components/objects/FloatingPhotoFrame';
+import { FRAME_H, FRAME_W, FloatingPhotoFrame } from '@/components/objects/FloatingPhotoFrame';
+import { HiddenKey } from '@/components/objects/GoldenKey';
+
+/** The memory whose frame hides a golden key. */
+const KEY_MEMORY = 2;
 import { birthdayConfig } from '@/config/birthday';
 import { getWorld } from '@/lib/world';
 import { memoryFocus } from '@/lib/timeline';
@@ -159,6 +163,18 @@ export function OurStoryScene() {
 
   const decor = useDecorFrames(world.storyCurve, experience.quality === 'high' ? 10 : 6);
 
+  // Tuck the key just behind the outer top corner of the third memory's frame.
+  const { keySpot, keyTurn } = useMemo(() => {
+    const m = world.memories[KEY_MEMORY];
+    const facing = m.faceTarget.clone().sub(m.position).setY(0).normalize();
+    const side = new Vector3().crossVectors(UP, facing).normalize();
+    const p = m.position.clone()
+      .addScaledVector(side, -m.side * (FRAME_W / 2 + 0.06))
+      .addScaledVector(UP, FRAME_H / 2 - 0.3)
+      .addScaledVector(facing, -0.1);
+    return { keySpot: [p.x, p.y, p.z] as [number, number, number], keyTurn: Math.atan2(facing.x, facing.z) };
+  }, [world]);
+
   useFrame((state) => {
     pathMat.uniforms.uTime.value = state.clock.elapsedTime * experience.motion;
   });
@@ -188,6 +204,9 @@ export function OurStoryScene() {
           />
         );
       })}
+
+      {/* Hidden key 3: peeking out from behind the top corner of the third photograph. */}
+      <HiddenKey id="story" position={keySpot} rotation={[0, keyTurn, -0.5]} scale={0.3} />
 
       {decor.map((d, i) => (
         <FloatingPhotoFrame

@@ -110,6 +110,57 @@ export const birthdayConfig: BirthdayConfig = {
     ],
     closing: 'Forever yours. ❤️',
     signature: '',
+    envelopeLabel: 'For Priya',
+    sealHint: 'Touch the seal to open',
+    // Record yourself reading the letter and save it as
+    // /public/audio/letter-voice.mp3. Without the file the letter still opens,
+    // just without the play button. Optional `cues`: the second each line of
+    // the letter (salutation, each paragraph, closing) starts in the recording.
+    voice: {
+      src: '/audio/letter-voice.mp3',
+      label: 'Hear me read it',
+      // cues: [0, 3.2, 8.5, 14, 19.6, 22.4, 27],
+    },
+  },
+
+  wish: {
+    prompt: 'Make a wish and blow out your candles... ❤️',
+    micButton: 'Blow into the microphone',
+    tapButton: 'Or tap to blow',
+    privacyNote: 'The microphone only listens for your breath. Nothing is recorded.',
+    listening: 'Close your eyes, make a wish… and blow',
+    micUnavailable: 'The microphone isn’t available, so tap to blow instead.',
+    success: 'May all your wishes come true, my love.',
+  },
+
+  keys: {
+    foundMessage: 'One little secret discovered.',
+    enterSecretLabel: 'Open the secret chapter',
+  },
+
+  secret: {
+    unlockLine: 'There is one more thing I have been keeping for you...',
+    heading: 'Our Secret Chapter',
+    subheading: 'Only for you...',
+    // SAMPLE CONTENT: replace with your favourite photo of the two of you.
+    photo: '/images/memories/secret.svg',
+    photoAlt: 'Placeholder for our favourite photo together',
+    message: {
+      salutation: 'My love,',
+      paragraphs: [
+        'You found every little key, just like you found your way into every corner of my heart.',
+        'This room is the place I keep the feeling I had the day I knew it would always be you.',
+        'Thank you for the laughter, the patience, the quiet mornings and the brave adventures.',
+      ],
+      closing: 'Yours, in every chapter.',
+    },
+    // Optional voice message for this room: /public/audio/secret-voice.mp3
+    voice: {
+      src: '/audio/secret-voice.mp3',
+      label: 'Hear my voice',
+    },
+    finalMessage: 'No matter how many chapters we write, I will always choose you. ❤️',
+    backLabel: 'Back to our story',
   },
 
   music: {

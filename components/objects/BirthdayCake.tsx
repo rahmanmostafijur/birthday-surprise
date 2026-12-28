@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { InstancedMesh, MeshPhysicalMaterial, Object3D } from 'three';
-import { Flame } from './Candle';
+import { CakeFlame } from './Candle';
 import { RoseRing } from './RoseCluster';
 import { materials } from './materials';
 
@@ -20,6 +20,8 @@ const TIERS: Tier[] = [
 const CANDLE_COUNT = 7;
 const CANDLE_RING = 0.48;
 const CANDLE_HEIGHT = 0.36;
+/** Order in which the candles go out (index → turn), so it feels natural, not sequential. */
+const OUT_ORDER = [6, 2, 4, 0, 5, 1, 3];
 
 /** Pearl beading along the top and bottom edge of each tier. */
 function Pearls() {
@@ -109,7 +111,7 @@ export function BirthdayCake() {
             <mesh material={candleMats[i % 2]} position={[0, h / 2, 0]} castShadow>
               <cylinderGeometry args={[0.035, 0.035, h, 14]} />
             </mesh>
-            <Flame position={[0, h + 0.01, 0]} size={0.42} />
+            <CakeFlame position={[0, h + 0.01, 0]} size={0.42} threshold={(OUT_ORDER[i] / CANDLE_COUNT) * 0.88} />
           </group>
         );
       })}

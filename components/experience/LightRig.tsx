@@ -2,9 +2,10 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, Object3D, PointLight, SpotLight, Vector3 } from 'three';
+import { AmbientLight, Color, HemisphereLight, Object3D, PointLight, SpotLight, Vector3 } from 'three';
 import { BEATS, SCENES, beat, memoryFocus, sceneWeight, type SceneKey } from '@/lib/timeline';
 import { ORIGINS, getWorld } from '@/lib/world';
+import { SECRET_ORIGIN, SECRET_LAYOUT } from '@/lib/secretWorld';
 import { experience } from '@/lib/store';
 
 /*
@@ -95,6 +96,23 @@ function preset(key: SceneKey, p: number, t: number, portrait: boolean, out: Lig
   }
 }
 
+/** Lighting of the secret world: dark at the door, warm candlelight in the room. */
+function secretPreset(t: number, out: LightState): void {
+  const { secret } = experience;
+  const [x, y, z] = SECRET_ORIGIN;
+  const photo = SECRET_LAYOUT.photo;
+  const flicker = 1 + Math.sin(t * 9) * 0.04 + Math.sin(t * 13.7) * 0.03;
+  const inside = Math.max(secret.open, secret.room);
+  out.keyPos.set(x + 2.5, y + 7, z + photo[2] + 6); out.keyTarget.set(x + photo[0], y + photo[1], z + photo[2]);
+  out.keyIntensity = 6 + inside * 34; out.keyColor.set('#ffdcb8');
+  // The hero light starts at the door's keyhole, then lights the photograph.
+  const door = SECRET_LAYOUT.door;
+  out.heroPos.set(x, y + 0.4 + inside * 1.6, z + door[2] - 1.5 + (photo[2] - door[2] + 3.5) * inside);
+  out.heroIntensity = 3 + secret.door * 6 + secret.flood * 30 + secret.room * 10; out.heroColor.set('#ffc477');
+  out.warm[0].set(x - 2.6, y - 1.3, z + 0.5); out.warm[1].set(x + 2.6, y - 1.3, z + 0.5); out.warm[2].set(x, y - 1.2, z + photo[2] + 1.4);
+  out.warmIntensity = (0.4 + inside * 3.8) * flicker;
+}
+
 function blendInto(target: LightState, src: LightState, w: number): void {
   target.keyPos.addScaledVector(src.keyPos, w);
   target.keyTarget.addScaledVector(src.keyTarget, w);
@@ -121,6 +139,8 @@ export function LightRig({ portrait }: LightRigProps) {
   const key = useRef<SpotLight>(null);
   const hero = useRef<PointLight>(null);
   const warm = useRef<(PointLight | null)[]>([]);
+  const ambient = useRef<AmbientLight>(null);
+  const hemi = useRef<HemisphereLight>(null);
   const target = useMemo(() => new Object3D(), []);
   const scratch = useMemo(() => ({ blended: makeState(), single: makeState() }), []);
   const shadowSize = experience.quality === 'high' ? 1024 : 512;
@@ -138,32 +158,41 @@ export function LightRig({ portrait }: LightRigProps) {
       blendInto(blended, single, w);
       total += w;
     }
+    if (experience.secret.active) {
+      reset(blended);
+      secretPreset(t, blended);
+      total = 1;
+    }
     if (total <= 0) return;
     const inv = 1 / total;
+    // Darkness for the candle wish and the secret door; glow for the celebration.
+    const lit = 1 - experience.dim * 0.85;
 
     if (key.current) {
       key.current.position.copy(blended.keyPos).multiplyScalar(inv);
       target.position.copy(blended.keyTarget).multiplyScalar(inv);
       target.updateMatrixWorld();
-      key.current.intensity = blended.keyIntensity * inv;
+      key.current.intensity = blended.keyIntensity * inv * lit;
       key.current.color.copy(blended.keyColor).multiplyScalar(inv);
     }
     if (hero.current) {
       hero.current.position.copy(blended.heroPos).multiplyScalar(inv);
-      hero.current.intensity = blended.heroIntensity * inv;
+      hero.current.intensity = blended.heroIntensity * inv * lit + experience.glow * 40;
       hero.current.color.copy(blended.heroColor).multiplyScalar(inv);
     }
     warm.current.forEach((l, i) => {
       if (!l) return;
       l.position.copy(blended.warm[i]).multiplyScalar(inv);
-      l.intensity = blended.warmIntensity * inv;
+      l.intensity = blended.warmIntensity * inv * lit;
     });
+    if (ambient.current) ambient.current.intensity = 0.32 * lit;
+    if (hemi.current) hemi.current.intensity = 0.55 * lit;
   });
 
   return (
     <>
-      <ambientLight intensity={0.32} color="#4a2a50" />
-      <hemisphereLight args={['#33305e', '#3a1020', 0.55]} />
+      <ambientLight ref={ambient} intensity={0.32} color="#4a2a50" />
+      <hemisphereLight ref={hemi} args={['#33305e', '#3a1020', 0.55]} />
       <primitive object={target} />
       <spotLight
         ref={key}

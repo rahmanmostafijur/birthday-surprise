@@ -4,7 +4,11 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Group, Vector3 } from 'three';
 import { GlassHeart } from '@/components/objects/GlassHeart';
-import { GlassLoveCard } from '@/components/objects/GlassLoveCard';
+import { CARD_H, CARD_W, GlassLoveCard } from '@/components/objects/GlassLoveCard';
+import { HiddenKey } from '@/components/objects/GoldenKey';
+
+/** Index of the orbiting note that hides a golden key behind its corner. */
+const KEY_CARD = 3;
 import { birthdayConfig } from '@/config/birthday';
 import { BEATS, beat, easeInOutCubic, lerp } from '@/lib/timeline';
 import { ORIGINS, getWorld } from '@/lib/world';
@@ -64,6 +68,10 @@ export function ReasonsScene() {
       {messages.map((m, i) => (
         <group key={i} ref={(el) => { cards.current[i] = el; }}>
           <GlassLoveCard message={m} featured={i === 0} />
+          {/* Hidden key 4: peeking from behind the corner of one orbiting note. */}
+          {i === KEY_CARD && (
+            <HiddenKey id="reasons" position={[CARD_W / 2 - 0.02, -CARD_H / 2 + 0.16, -0.07]} rotation={[0, 0, 0.75]} scale={0.3} />
+          )}
         </group>
       ))}
     </group>

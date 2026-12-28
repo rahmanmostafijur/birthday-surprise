@@ -101,6 +101,9 @@ export function createMusicBox(volume = 0.5): MusicBox {
     },
     setVolume(v: number) {
       target = v;
+      if (timer === undefined) return;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.linearRampToValueAtTime(target, ctx.currentTime + 0.6);
     },
     dispose() {
       window.clearInterval(timer);
