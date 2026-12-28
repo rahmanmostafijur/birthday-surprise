@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MeshReflectorMaterial } from '@react-three/drei';
-import { InstancedMesh, LatheGeometry, Mesh, Object3D, Vector2 } from 'three';
+import { InstancedMesh, LatheGeometry, Mesh, Object3D, Vector2, Vector3 } from 'three';
 import { experience } from '@/lib/store';
 import { materials } from '@/components/objects/materials';
 
@@ -19,22 +19,63 @@ function isShown(object: Object3D | null): boolean {
 }
 
 /**
+ * Floors on screen, and the one allowed to mirror. Each mirror re-renders the
+ * whole scene, so while two chapters overlap only the floor nearest the camera
+ * reflects. The margin keeps the choice from flickering at the hand-off.
+ */
+const shownFloors = new Set<Mesh>();
+let mirrorOwner: Mesh | null = null;
+const HANDOFF_MARGIN = 3;
+const floorPos = new Vector3();
+
+function distanceTo(floor: Mesh, camera: Vector3): number {
+  return floor.getWorldPosition(floorPos).distanceTo(camera);
+}
+
+function pickMirrorOwner(camera: Vector3): Mesh | null {
+  const current = mirrorOwner && shownFloors.has(mirrorOwner) ? mirrorOwner : null;
+  let best = current;
+  let bestDistance = current ? distanceTo(current, camera) - HANDOFF_MARGIN : Infinity;
+  for (const floor of shownFloors) {
+    const d = distanceTo(floor, camera);
+    if (d < bestDistance) {
+      best = floor;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/**
  * Polished dark marble floor; mirror reflections on capable devices.
  * The mirror re-renders the whole scene every frame even when its chapter is
- * hidden, so it is mounted only while the floor's chapter is on screen.
+ * hidden, so it is mounted only while it is the nearest floor on screen.
  */
 export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
   const high = experience.quality === 'high';
   const mesh = useRef<Mesh>(null);
-  const shownRef = useRef(high);
+  const mirroredRef = useRef(high);
   const [mirrored, setMirrored] = useState(high);
 
-  useFrame(() => {
-    if (!high || !mesh.current) return;
-    const shown = isShown(mesh.current.parent);
-    if (shown === shownRef.current) return;
-    shownRef.current = shown;
-    setMirrored(shown);
+  useEffect(() => {
+    const self = mesh.current;
+    return () => {
+      if (!self) return;
+      shownFloors.delete(self);
+      if (mirrorOwner === self) mirrorOwner = null;
+    };
+  }, []);
+
+  useFrame(({ camera }) => {
+    const self = mesh.current;
+    if (!high || !self) return;
+    if (isShown(self.parent)) shownFloors.add(self);
+    else shownFloors.delete(self);
+    mirrorOwner = pickMirrorOwner(camera.position);
+    const want = mirrorOwner === self;
+    if (want === mirroredRef.current) return;
+    mirroredRef.current = want;
+    setMirrored(want);
   });
 
   return (

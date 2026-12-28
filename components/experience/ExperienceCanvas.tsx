@@ -1,13 +1,78 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
 import { SceneManager } from './SceneManager';
-import { Effects } from './Effects';
+import { Effects, type Antialias } from './Effects';
 import { BUDGET } from '@/lib/device';
 import { experience } from '@/lib/store';
+
+const DPR_STEP = 0.25;
+const MAX_DPR = 2;
+/** Last resort for weak GPUs on big screens: slightly soft beats stuttering. */
+const MIN_DPR = 0.75;
+const TRANSMISSION_SCALE = 0.5;
+
+/**
+ * Frame-rate band [decline below, incline above]; on a 60 Hz screen 50 fps
+ * already judders. drei counts one extra frame per sample window, so with
+ * 500 ms windows its readings run ~2 fps high: 58 means "below ~56 real fps".
+ */
+const MONITOR_WINDOW_MS = 500;
+const MONITOR_SAMPLES = 6;
+const monitorBounds = (refreshRate: number): [number, number] =>
+  refreshRate > 100 ? [62, 100] : [58, 61];
+
+interface AdaptiveQuality {
+  dpr: number;
+  antialias: Antialias;
+  handleDecline: () => void;
+  handleIncline: () => void;
+}
+
+/**
+ * Start at the tier's resolution (never above the screen's own density,
+ * capped at 2) and climb while frames stay smooth. When they do not, shed
+ * multisampling first, then resolution. Once resolution has stepped down it
+ * never climbs back past that level, so it cannot see-saw.
+ */
+function useAdaptiveQuality(): AdaptiveQuality {
+  const [initial] = useState(() => {
+    const ceiling = Math.max(1, Math.min(MAX_DPR, window.devicePixelRatio || 1));
+    return { ceiling, dpr: Math.min(BUDGET[experience.quality].dpr, ceiling) };
+  });
+  const [dpr, setDpr] = useState(initial.dpr);
+  const [antialias, setAntialias] = useState<Antialias>(experience.quality === 'high' ? 'msaa' : 'smaa');
+  const dprRef = useRef(initial.dpr);
+  const capRef = useRef(initial.ceiling);
+  const antialiasRef = useRef(antialias);
+
+  const applyDpr = useCallback((next: number) => {
+    if (next === dprRef.current) return;
+    dprRef.current = next;
+    setDpr(next);
+  }, []);
+
+  const handleDecline = useCallback(() => {
+    // Multisampling is by far the costliest pass on integrated graphics: drop it first.
+    if (antialiasRef.current === 'msaa') {
+      antialiasRef.current = 'smaa';
+      setAntialias('smaa');
+      return;
+    }
+    const next = Math.max(MIN_DPR, dprRef.current - DPR_STEP);
+    capRef.current = next;
+    applyDpr(next);
+  }, [applyDpr]);
+
+  const handleIncline = useCallback(() => {
+    applyDpr(Math.min(capRef.current, dprRef.current + DPR_STEP));
+  }, [applyDpr]);
+
+  return { dpr, antialias, handleDecline, handleIncline };
+}
 
 interface ExperienceCanvasProps {
   onReady: () => void;
@@ -25,10 +90,7 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
-  // Start at the tier's resolution; climb towards the screen's own density
-  // (capped at 2) while frames stay smooth, and step down when they do not.
-  const [dpr, setDpr] = useState<number>(BUDGET[experience.quality].dpr);
-  const [ceiling] = useState(() => Math.max(1, Math.min(2, window.devicePixelRatio || 1)));
+  const { dpr, antialias, handleDecline, handleIncline } = useAdaptiveQuality();
   // Loading and shader compilation stutter: only judge speed once the scene is ready.
   const [ready, setReady] = useState(false);
   const handleReady = useCallback(() => {
@@ -39,7 +101,7 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
   return (
     <Canvas
       shadows="percentage"
-      dpr={[1, dpr]}
+      dpr={dpr}
       camera={{ fov: 40, near: 0.1, far: 900, position: [0, 0.35, 9.6] }}
       gl={{
         antialias: false,
@@ -48,22 +110,28 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
         outputColorSpace: SRGBColorSpace,
         stencil: false,
       }}
+      onCreated={({ gl }) => {
+        // The glass cards are frosted, so their see-through pass can't show its resolution.
+        gl.transmissionResolutionScale = TRANSMISSION_SCALE;
+      }}
       style={{ position: 'fixed', inset: 0, width: '100%', height: '100%' }}
       aria-hidden="true"
     >
       <color attach="background" args={['#0d0816']} />
       <fogExp2 attach="fog" args={['#21102a', 0.036]} />
-      {/* Slower devices step the resolution down rather than drop frames. */}
+      {/* Slower devices shed multisampling, then resolution, rather than drop frames. */}
       {ready && (
         <PerformanceMonitor
-          flipflops={3}
-          onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
-          onIncline={() => setDpr((d) => Math.min(ceiling, d + 0.25))}
+          ms={MONITOR_WINDOW_MS}
+          iterations={MONITOR_SAMPLES}
+          bounds={monitorBounds}
+          onDecline={handleDecline}
+          onIncline={handleIncline}
         />
       )}
       <Suspense fallback={null}>
         <SceneManager onReady={handleReady} />
-        <Effects />
+        <Effects antialias={antialias} />
       </Suspense>
     </Canvas>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { Group } from 'three';
+import { Group, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three';
 import { Sky } from '@/components/atmosphere/Sky';
 import { Bokeh, Fireflies, GoldenDust } from '@/components/atmosphere/Particles';
 import { RosePetals } from '@/components/atmosphere/RosePetals';
@@ -48,6 +48,26 @@ function SecretGroup({ children }: { children: ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
+/**
+ * Draws every object once with culling off, behind the loader. Some drivers
+ * (Chrome's Direct3D backend on Windows) finish preparing an object's shaders
+ * only on its first real draw, which otherwise stalls each chapter's first
+ * appearance on screen.
+ */
+function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
+  const culled: Object3D[] = [];
+  scene.traverse((object) => {
+    if (!object.frustumCulled) return;
+    object.frustumCulled = false;
+    culled.push(object);
+  });
+  try {
+    gl.render(scene, camera);
+  } finally {
+    for (const object of culled) object.frustumCulled = true;
+  }
+}
+
 /** Compiles every shader once up-front so chapter changes never stutter. */
 function Precompile({ onReady }: { onReady: () => void }) {
   const { gl, scene, camera } = useThree();
@@ -57,6 +77,7 @@ function Precompile({ onReady }: { onReady: () => void }) {
       .catch(() => undefined)
       .finally(() => {
         if (cancelled) return;
+        warmUp(gl, scene, camera);
         compiled = true;
         onReady();
       });
