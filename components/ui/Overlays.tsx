@@ -17,13 +17,17 @@ const window4 = (p: number, a: number, b: number, c: number, d: number): number 
 interface IntroOverlayProps {
   remaining: Remaining | null;
   isToday: boolean;
+  /** Shows the "scroll" hint (hidden while the landing gate is still locked). */
+  showScrollHint: boolean;
 }
 
-export function IntroOverlay({ remaining, isToday }: IntroOverlayProps) {
+export function IntroOverlay({ remaining, isToday, showScrollHint }: IntroOverlayProps) {
   const headline = useRef<HTMLDivElement>(null);
   const countdown = useRef<HTMLDivElement>(null);
   const comeBack = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
+  const hintAllowed = useRef(showScrollHint);
+  hintAllowed.current = showScrollHint;
   const { intro, birthday } = birthdayConfig;
   const arrived = isToday || remaining?.isComplete;
 
@@ -32,7 +36,7 @@ export function IntroOverlay({ remaining, isToday }: IntroOverlayProps) {
     applyFade(headline.current, 1 - smoothstep(range(p, a + 0.01, b)));
     applyFade(countdown.current, 1 - smoothstep(range(p, a - 0.005, a + 0.03)));
     applyFade(comeBack.current, 1 - smoothstep(range(p, a, b - 0.01)));
-    applyFade(hint.current, 1 - smoothstep(range(p, 0, 0.015)));
+    applyFade(hint.current, hintAllowed.current ? 1 - smoothstep(range(p, 0, 0.015)) : 0);
   });
 
   return (

@@ -25,6 +25,7 @@ import { createHalfHeartShape, createKeyholeShape, halfHeartOutline } from '@/li
 import { getFiligreeTexture, getGlowTexture } from '@/lib/textures';
 import { BEATS, beat, easeInOutCubic, easeOutCubic } from '@/lib/timeline';
 import { experience } from '@/lib/store';
+import { gate, gateRefs } from '@/lib/gate';
 import { materials } from './materials';
 
 const SCALE = 1.75;
@@ -132,6 +133,14 @@ export function GoldenHeartLock() {
   }, []);
 
   useEffect(() => {
+    const hole = keyhole.current;
+    gateRefs.keyhole = hole;
+    return () => {
+      if (gateRefs.keyhole === hole) gateRefs.keyhole = null;
+    };
+  }, []);
+
+  useEffect(() => {
     return () => {
       [parts.L, parts.R].forEach((h) => Object.values(h).forEach((g) => g.dispose()));
       parts.shackleArc.dispose();
@@ -149,8 +158,13 @@ export function GoldenHeartLock() {
     const open = easeInOutCubic(beat(p, BEATS.shackleOpen));
     const split = easeInOutCubic(beat(p, BEATS.heartSplit));
     const burst = easeOutCubic(beat(p, BEATS.burst));
+    // Landing gate: the keyhole brightens as the key nears it and flares as it turns.
+    const turned = gate.insert > 0.5 ? Math.sin(((gate.insert - 0.5) / 0.5) * Math.PI) : 0;
+    const unlocked = gate.phase === 'open' ? 1 : 0;
+    const keyLight = (gate.near ? 1.6 : 0) + turned * 4 + unlocked * 1.2;
 
     if (root.current) {
+      root.current.scale.setScalar(1 + turned * 0.035);
       root.current.position.y = 0.2 + Math.sin(t * 0.8) * 0.07 * motion;
       root.current.rotation.y = Math.sin(t * 0.35) * 0.06 * motion * (1 - split);
       root.current.rotation.x = Math.sin(t * 0.5) * 0.02 * motion;
@@ -169,12 +183,12 @@ export function GoldenHeartLock() {
 
     mats.gold.emissiveIntensity = 0.15 + glow * 0.45 + split * 0.6;
     mats.panel.emissiveIntensity = 0.35 + glow * 0.9;
-    mats.keyholeMat.color.copy(KEYHOLE_COLOR).multiplyScalar(1.6 + glow * 3 + Math.sin(t * 2.4) * 0.3);
+    mats.keyholeMat.color.copy(KEYHOLE_COLOR).multiplyScalar(1.6 + glow * 3 + Math.sin(t * 2.4) * 0.3 + keyLight);
 
     if (aura.current) {
-      const s = 7 + glow * 2.5 + split * 6;
+      const s = 7 + glow * 2.5 + split * 6 + turned * 1.5;
       aura.current.scale.setScalar(s);
-      mats.auraMat.opacity = 0.28 + glow * 0.35 + split * 0.4;
+      mats.auraMat.opacity = 0.28 + glow * 0.35 + split * 0.4 + turned * 0.35;
     }
     if (core.current) {
       core.current.scale.setScalar(0.5 + split * 9 + burst * 6);

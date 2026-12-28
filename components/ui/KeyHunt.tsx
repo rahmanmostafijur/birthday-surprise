@@ -6,10 +6,13 @@ import { birthdayConfig } from '@/config/birthday';
 import { KEY_IDS, hasAllKeys, keyStore, type KeyId } from '@/lib/keys';
 import { keyButtons } from '@/lib/keyRegistry';
 import { experience } from '@/lib/store';
+import { gateRefs, gateStore } from '@/lib/gate';
 import styles from './surprises.module.css';
 
 /** Pause after the last key so its sparkle and message can land before the unlock begins. */
 const UNLOCK_DELAY_MS = 2200;
+/** The key that opens the landing gate counts as the first key of the hunt. */
+const GATE_KEY_ID: KeyId = 'intro';
 
 function KeyIcon({ found }: { found: boolean }) {
   return (
@@ -68,13 +71,22 @@ export function KeyHunt({ onUnlock }: KeyHuntProps) {
     }
   }, [onUnlock]);
 
+  // Key 1 is the landing key: it is collected by putting it into the heart lock.
+  useEffect(() => gateStore.subscribe(() => {
+    if (gateStore.get() !== 'open') return;
+    // The gate's key button unmounts once used: keep keyboard focus on the page.
+    const hadFocus = document.activeElement === gateRefs.button;
+    collect(GATE_KEY_ID);
+    if (hadFocus) requestAnimationFrame(() => indicator.current?.focus({ preventScroll: true }));
+  }), [collect]);
+
   const hover = (id: KeyId | null) => () => {
     experience.keyHover = id;
   };
 
   return (
     <>
-      {KEY_IDS.filter((id) => !found.includes(id)).map((id) => (
+      {KEY_IDS.filter((id) => id !== GATE_KEY_ID && !found.includes(id)).map((id) => (
         <button
           key={id}
           type="button"

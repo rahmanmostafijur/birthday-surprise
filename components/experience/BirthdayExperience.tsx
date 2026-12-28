@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { birthdayConfig } from '@/config/birthday';
 import { resolveBirthday } from '@/lib/countdown';
@@ -19,6 +19,8 @@ import { DimVeil, WishController } from '@/components/ui/WishController';
 import { KeyHunt } from '@/components/ui/KeyHunt';
 import { SecretChapter } from '@/components/ui/SecretChapter';
 import { hasAllKeys, keyStore } from '@/lib/keys';
+import { gateStore } from '@/lib/gate';
+import { LockGate } from '@/components/ui/LockGate';
 
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), { ssr: false });
 const Canvas3D = memo(ExperienceCanvas);
@@ -44,9 +46,9 @@ function useBirthdayArrived(): boolean {
 }
 
 /** Owns the per-second countdown so only this small subtree re-renders. */
-function IntroLayer() {
+function IntroLayer({ gateOpen }: { gateOpen: boolean }) {
   const { remaining, isToday } = useCountdown(birthdayConfig.birthday);
-  return <IntroOverlay remaining={remaining} isToday={isToday} />;
+  return <IntroOverlay remaining={remaining} isToday={isToday} showScrollHint={gateOpen} />;
 }
 
 /** Hidden, linear version of the story for screen readers. */
@@ -78,6 +80,7 @@ export default function BirthdayExperience() {
   const [preview, setPreview] = useState(false);
   const arrived = useBirthdayArrived();
   const locked = birthdayConfig.lockUntilBirthday && !arrived && !preview;
+  const gateOpen = useSyncExternalStore(gateStore.subscribe, gateStore.get, gateStore.getServer) === 'open';
 
   useEffect(() => {
     experience.quality = detectQuality();
@@ -113,7 +116,8 @@ export default function BirthdayExperience() {
       {mode === 'webgl' && <Canvas3D onReady={onReady} />}
       <FlashOverlay />
       <div className={`journey-overlays ${secretOpen ? 'journey-overlays-hidden' : ''}`} inert={secretOpen}>
-        <IntroLayer />
+        <IntroLayer gateOpen={gateOpen} />
+        {ready && !locked && <LockGate />}
         <StoryOverlay />
         <ReasonsOverlay />
         <FinaleOverlay onOpenGift={openGift} />
@@ -124,7 +128,7 @@ export default function BirthdayExperience() {
       <DimVeil />
       <SecretChapter open={secretOpen} onClosed={closeSecret} />
       <MusicButton />
-      <ScrollController locked={locked || !ready} />
+      <ScrollController locked={locked || !ready || !gateOpen} />
       <GiftReveal open={giftOpen} onClose={closeGift} />
       <Loader ready={ready} />
     </main>

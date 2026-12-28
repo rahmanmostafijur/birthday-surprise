@@ -94,6 +94,15 @@ export interface BirthdayConfig {
     /** Label of the indicator button once all keys are found. */
     enterSecretLabel: string;
   };
+  /** The landing gate: drag the golden key into the heart lock to begin. */
+  gate: {
+    /** Hint shown under the heart until the key is in the lock. */
+    hint: string;
+    /** Hint shown when the key is tapped instead of dragged. */
+    tapHint: string;
+    /** Screen-reader label of the key. */
+    keyLabel: string;
+  };
   secret: {
     /** Shown while the heart-shaped door appears. */
     unlockLine: string;

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, PointsMaterial, Vector3 } from 'three';
 import { GoldenHeartLock } from '@/components/objects/GoldenHeartLock';
-import { HiddenKey } from '@/components/objects/GoldenKey';
+import { LockKey } from '@/components/objects/LockKey';
 import { CandleGroup, type CandleSpec } from '@/components/objects/Candle';
 import { RoseCluster } from '@/components/objects/RoseCluster';
 import { Balustrade, Column, Floor } from '@/components/atmosphere/Ground';
@@ -77,8 +77,8 @@ export function IntroScene() {
     <group>
       <GoldenHeartLock />
       <HeartBurst />
-      {/* Hidden key 1: floating just beside the heart's lower edge, gold on gold. */}
-      <HiddenKey id="intro" position={[1.42, -1.02, 0.65]} rotation={[0.1, -0.4, -0.75]} scale={0.32} />
+      {/* Key 1 opens the journey: drag it into the heart's keyhole (see LockGate). */}
+      <LockKey />
 
       <Floor position={[0, FLOOR_Y, -4]} />
       <Column position={[-6.4, FLOOR_Y, -1.2]} />

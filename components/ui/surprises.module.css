@@ -708,7 +708,87 @@
   }
 }
 
+/* ───────────── Landing gate: drag the key into the lock ───────────── */
+.gateKey {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 13;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  visibility: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gateKey:active {
+  cursor: grabbing;
+}
+
+.gateKey:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+  box-shadow: 0 0 24px rgba(255, 200, 120, 0.55);
+}
+
+.gateHint {
+  position: fixed;
+  left: 50%;
+  bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px));
+  z-index: 11;
+  width: min(90vw, 520px);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  color: rgba(255, 233, 210, 0.82);
+  pointer-events: none;
+  animation: gateHintIn 1.2s ease 0.4s both, gateHintBreathe 3.2s ease-in-out 1.6s infinite;
+  transition: opacity 0.5s ease;
+}
+
+.gateHintNudge {
+  color: var(--amber);
+  animation: gateHintNudge 0.6s ease both;
+}
+
+.gateHintHidden {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes gateHintIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes gateHintBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes gateHintNudge {
+  0%, 100% { transform: translateX(-50%); }
+  20% { transform: translateX(calc(-50% - 7px)); }
+  40% { transform: translateX(calc(-50% + 6px)); }
+  60% { transform: translateX(calc(-50% - 4px)); }
+  80% { transform: translateX(calc(-50% + 2px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .gateHint,
+  .gateHintNudge,
   .keyIndicatorAll,
   .keyToastSpark,
   .wishMeter,

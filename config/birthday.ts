@@ -138,6 +138,12 @@ export const birthdayConfig: BirthdayConfig = {
     enterSecretLabel: 'Open the secret chapter',
   },
 
+  gate: {
+    hint: 'Drag the golden key into the heart’s lock',
+    tapHint: 'Hold the key and drag it into the lock ♥',
+    keyLabel: 'Golden key. Drag it into the heart lock, or press Enter to unlock your surprise.',
+  },
+
   secret: {
     unlockLine: 'There is one more thing I have been keeping for you...',
     heading: 'Our Secret Chapter',
