@@ -334,6 +334,15 @@
 }
 
 @media (max-width: 600px) {
+  /* Below the music button (top-right) so the two never overlap. */
+  .heading {
+    top: calc(max(20px, env(safe-area-inset-top)) + 60px);
+  }
+
+  .heading h2 {
+    font-size: 32px;
+  }
+
   .letterWrap {
     top: 84px;
     width: 90vw;

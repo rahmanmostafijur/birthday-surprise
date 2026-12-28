@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
@@ -25,8 +25,16 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
     return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
-  const maxDpr = BUDGET[experience.quality].dpr;
-  const [dpr, setDpr] = useState<number>(maxDpr);
+  // Start at the tier's resolution; climb towards the screen's own density
+  // (capped at 2) while frames stay smooth, and step down when they do not.
+  const [dpr, setDpr] = useState<number>(BUDGET[experience.quality].dpr);
+  const [ceiling] = useState(() => Math.max(1, Math.min(2, window.devicePixelRatio || 1)));
+  // Loading and shader compilation stutter: only judge speed once the scene is ready.
+  const [ready, setReady] = useState(false);
+  const handleReady = useCallback(() => {
+    setReady(true);
+    onReady();
+  }, [onReady]);
 
   return (
     <Canvas
@@ -46,14 +54,15 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
       <color attach="background" args={['#0d0816']} />
       <fogExp2 attach="fog" args={['#21102a', 0.036]} />
       {/* Slower devices step the resolution down rather than drop frames. */}
-      <PerformanceMonitor
-        flipflops={3}
-        onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
-        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
-        onFallback={() => setDpr(1)}
-      />
+      {ready && (
+        <PerformanceMonitor
+          flipflops={3}
+          onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
+          onIncline={() => setDpr((d) => Math.min(ceiling, d + 0.25))}
+        />
+      )}
       <Suspense fallback={null}>
-        <SceneManager onReady={onReady} />
+        <SceneManager onReady={handleReady} />
         <Effects />
       </Suspense>
     </Canvas>

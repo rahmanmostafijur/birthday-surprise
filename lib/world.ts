@@ -96,7 +96,7 @@ function buildCameraKeys(curve: CatmullRomCurve3, memories: MemoryPlacement[], c
   const k = portrait ? 1.32 : 1;
   const kIntro = portrait ? 1.24 : 1;
   /** Narrow screens cannot afford a wide orbit around the cake. */
-  const swing = portrait ? 0.45 : 1;
+  const swing = portrait ? 0.2 : 1;
   const [rx, , rz] = ORIGINS.reveal;
   const H = ORIGINS.reasons;
   const F = ORIGINS.finale;

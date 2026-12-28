@@ -53,7 +53,7 @@ function Title() {
     if (!g) return;
     const r = easeOutCubic(beat(experience.progress, BEATS.revealTitle));
     const t = state.clock.elapsedTime * experience.motion;
-    const portrait = experience.isPortrait ? 0.6 : 1;
+    const portrait = experience.isPortrait ? 0.5 : 1;
     g.scale.setScalar((0.82 + r * 0.18) * portrait);
     g.position.y = 2.15 - (1 - r) * 0.8 + Math.sin(t * 0.6) * 0.05;
     g.rotation.x = (1 - r) * 0.45;
