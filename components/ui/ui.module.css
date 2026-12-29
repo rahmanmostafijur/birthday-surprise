@@ -290,12 +290,45 @@
   font-size: 1.12em;
 }
 
-.giftButton {
+.endActions {
   position: fixed;
   left: 50%;
   bottom: max(6.5vh, 60px);
   transform: translateX(-50%);
   z-index: 13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.secretButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: #24112c;
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.secretButton:hover {
+  background: #351a40;
+}
+
+.secretCount {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--amber);
+}
+
+.giftButton {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -339,9 +372,19 @@
     line-height: 1.38;
   }
 
+  .endActions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .giftButton {
     padding: 13px 30px;
     font-size: 18px;
+  }
+
+  .secretButton {
+    min-height: 46px;
+    font-size: 16px;
   }
 }
 
@@ -662,8 +705,16 @@
     line-height: 1.32;
   }
 
-  .giftButton {
+  .endActions {
     bottom: 44px;
+  }
+
+  .secretButton {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .giftButton {
     padding: 9px 28px;
     font-size: 17px;
   }

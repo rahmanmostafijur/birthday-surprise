@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { birthdayConfig } from '@/config/birthday';
-import { KEY_IDS, KEY_VIEWPOINTS, type KeyId } from '@/lib/keys';
+import { KEY_IDS, KEY_VIEWPOINTS, keyStore, type KeyId } from '@/lib/keys';
 import { KeyIcon } from './KeyIcon';
 import styles from './keyGuide.module.css';
 
@@ -14,13 +14,15 @@ function travelTo(id: KeyId): void {
 
 interface KeyGuideProps {
   open: boolean;
-  found: readonly KeyId[];
   onClose: () => void;
+  /** Offered once the whole journey has been seen: opens the chapter without the missing keys. */
+  onSkip?: () => void;
 }
 
 /** Explains the golden-key hunt: what to do, what it opens, and where each key hides. */
-export function KeyGuide({ open, found, onClose }: KeyGuideProps) {
+export function KeyGuide({ open, onClose, onSkip }: KeyGuideProps) {
   const { guide } = birthdayConfig.keys;
+  const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -71,6 +73,11 @@ export function KeyGuide({ open, found, onClose }: KeyGuideProps) {
         <button type="button" className={styles.start} autoFocus onClick={() => dialog.current?.close()}>
           {guide.closeLabel}
         </button>
+        {onSkip && (
+          <button type="button" className={styles.skip} onClick={() => { dialog.current?.close(); onSkip(); }}>
+            {guide.skipLabel}
+          </button>
+        )}
       </div>
     </dialog>
   );

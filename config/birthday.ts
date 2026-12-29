@@ -148,9 +148,11 @@ export const birthdayConfig: BirthdayConfig = {
       foundLabel: 'Found',
       showLabel: 'Show me',
       closeLabel: 'Continue',
+      skipLabel: 'Open the secret chapter now',
       openLabel: 'See where the keys are.',
     },
     enterSecretLabel: 'Open the secret chapter',
+    countLabel: 'keys',
   },
 
   gate: {
@@ -168,7 +170,7 @@ export const birthdayConfig: BirthdayConfig = {
     message: {
       salutation: 'My love,',
       paragraphs: [
-        'You found every little key, just like you found your way into every corner of my heart.',
+        'You found your way here, just like you found your way into every corner of my heart.',
         'This room is the place I keep the feeling I had the day I knew it would always be you.',
         'Thank you for the laughter, the patience, the quiet mornings and the brave adventures.',
       ],

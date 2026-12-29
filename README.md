@@ -56,7 +56,7 @@ In the birthday chapter she is asked to make a wish. **Blow into the microphone*
 
 ### Five golden keys
 
-A small golden key is hidden in each of the five chapters. Tapping one collects it, and a row of keys in the top-left corner tracks how many she has found. After the heart opens, a dialog explains the hunt and gives a hint for each key, with a **Show me** button that scrolls to it; tapping the key row opens it again. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the secret chapter opens, and it can be reopened later from the key row. There is no other way into it.
+A small golden key is hidden in each of the five chapters. Tapping one collects it, and a row of keys in the top-left corner tracks how many she has found. After the heart opens, a dialog explains the hunt and gives a hint for each key, with a **Show me** button that scrolls to it; tapping the key row opens it again. The last page also has an **Open the secret chapter** button; if keys are missing it shows the same dialog, with a link to open the chapter anyway. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the secret chapter opens, and it can be reopened later from the key row.
 
 To start the hunt again while testing, open the page with `?reset-surprises`.
 

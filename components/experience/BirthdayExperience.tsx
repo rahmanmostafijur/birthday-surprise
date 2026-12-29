@@ -18,6 +18,7 @@ import { GiftReveal } from '@/components/ui/GiftReveal';
 import { Loader } from '@/components/ui/Loader';
 import { DimVeil, WishController } from '@/components/ui/WishController';
 import { KeyHunt } from '@/components/ui/KeyHunt';
+import { KeyGuide } from '@/components/ui/KeyGuide';
 import { SecretChapter } from '@/components/ui/SecretChapter';
 import { hasAllKeys, keyStore } from '@/lib/keys';
 import { gateStore } from '@/lib/gate';
@@ -26,6 +27,8 @@ import { LockGate } from '@/components/ui/LockGate';
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), { ssr: false });
 const Canvas3D = memo(ExperienceCanvas);
 
+/** Which version of the key guide is showing: `end` also offers to skip the hunt. */
+type Guide = 'closed' | 'hunt' | 'end';
 type Mode = 'pending' | 'webgl' | 'static';
 
 const LOCK_CHECK_MS = 15_000;
@@ -93,6 +96,13 @@ export default function BirthdayExperience() {
     window.scrollTo(0, 0);
   }, []);
 
+  const [guide, setGuide] = useState<Guide>('closed');
+  const openGuide = useCallback(() => setGuide('hunt'), []);
+  const closeGuide = useCallback(() => setGuide('closed'), []);
+  const onSecret = (): void => {
+    if (hasAllKeys(keyStore.get())) openSecret();
+    else setGuide('end');
+  };
   const onSceneFail = useCallback(() => setMode('static'), []);
   const onReady = useCallback(() => setReady(true), []);
   const openGift = useCallback(() => setGiftOpen(true), []);
@@ -101,6 +111,7 @@ export default function BirthdayExperience() {
   const openSecret = useCallback(() => {
     if (hasAllKeys(keyStore.get())) setSecretOpen(true);
   }, []);
+  const skipToSecret = useCallback(() => setSecretOpen(true), []);
   const closeSecret = useCallback(() => setSecretOpen(false), []);
 
   if (mode === 'static') {
@@ -129,9 +140,10 @@ export default function BirthdayExperience() {
         {ready && !locked && <LockGate />}
         <StoryOverlay />
         <ReasonsOverlay />
-        <FinaleOverlay onOpenGift={openGift} />
+        <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
         <WishController />
-        <KeyHunt onUnlock={openSecret} />
+        <KeyHunt onUnlock={openSecret} onOpenGuide={openGuide} />
+        <KeyGuide open={guide !== 'closed'} onClose={closeGuide} onSkip={guide === 'end' ? skipToSecret : undefined} />
         <ScrollProgress />
       </div>
       <DimVeil />

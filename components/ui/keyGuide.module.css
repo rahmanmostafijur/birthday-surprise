@@ -130,12 +130,27 @@
   cursor: pointer;
 }
 
+.skip {
+  align-self: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 .start:hover {
   filter: brightness(1.06);
 }
 
 .show:focus-visible,
-.start:focus-visible {
+.start:focus-visible,
+.skip:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
 }

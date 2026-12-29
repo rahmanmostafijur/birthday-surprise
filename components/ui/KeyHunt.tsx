@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { KEY_IDS, hasAllKeys, keyStore, type KeyId } from '@/lib/keys';
 import { keyButtons } from '@/lib/keyRegistry';
 import { experience } from '@/lib/store';
 import { gateRefs, gateStore } from '@/lib/gate';
-import { KeyGuide } from './KeyGuide';
 import { KeyIcon } from './KeyIcon';
 import styles from './surprises.module.css';
 
@@ -21,22 +20,21 @@ const GATE_KEY_ID: KeyId = 'intro';
 interface KeyHuntProps {
   /** Starts the secret-chapter sequence. */
   onUnlock: () => void;
+  onOpenGuide: () => void;
 }
 
 /**
  * DOM side of the golden-key hunt: invisible hotspots pinned over each 3D
  * key (positioned by KeyProjector), the discreet collection indicator, and
- * the message shown for each key, and the guide that explains the hunt.
+ * the message shown for each key is found.
  */
-export function KeyHunt({ onUnlock }: KeyHuntProps) {
+export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
   const { keys: copy } = birthdayConfig;
   const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const toast = useRef<HTMLDivElement>(null);
   const indicator = useRef<HTMLElement | null>(null);
   const unlockTimer = useRef<number | undefined>(undefined);
   const guideTimer = useRef<number | undefined>(undefined);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const all = hasAllKeys(found);
 
   useEffect(() => {
@@ -61,7 +59,7 @@ export function KeyHunt({ onUnlock }: KeyHuntProps) {
     const all = hasAllKeys(keyStore.get());
     // The first key comes with the guide instead of a message.
     if (id === GATE_KEY_ID && !all) {
-      guideTimer.current = window.setTimeout(() => setGuideOpen(true), GUIDE_DELAY_MS);
+      guideTimer.current = window.setTimeout(onOpenGuide, GUIDE_DELAY_MS);
       return;
     }
     if (toast.current) {
@@ -74,7 +72,7 @@ export function KeyHunt({ onUnlock }: KeyHuntProps) {
       window.clearTimeout(unlockTimer.current);
       unlockTimer.current = window.setTimeout(onUnlock, UNLOCK_DELAY_MS);
     }
-  }, [onUnlock]);
+  }, [onUnlock, onOpenGuide]);
 
   // Key 1 is the landing key: it is collected by putting it into the heart lock.
   useEffect(() => gateStore.subscribe(() => {
@@ -124,7 +122,7 @@ export function KeyHunt({ onUnlock }: KeyHuntProps) {
             className={`${styles.keyIndicator} ${styles.keyIndicatorHelp}`}
             aria-haspopup="dialog"
             aria-label={`${found.length} of ${KEY_IDS.length} golden keys found. ${copy.guide.openLabel}`}
-            onClick={() => setGuideOpen(true)}
+            onClick={onOpenGuide}
           >
             <span className={styles.keyRow}>
               {KEY_IDS.map((id) => <KeyIcon key={id} found={found.includes(id)} />)}
@@ -133,8 +131,6 @@ export function KeyHunt({ onUnlock }: KeyHuntProps) {
           </button>
         )
       )}
-
-      <KeyGuide open={guideOpen} found={found} onClose={closeGuide} />
 
       <div ref={toast} className={styles.keyToast} role="status" aria-live="polite">
         <span className={styles.keyToastSpark} aria-hidden="true">✦</span>

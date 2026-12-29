@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { birthdayConfig } from '@/config/birthday';
 import { formatBirthdayDate, type Remaining } from '@/lib/countdown';
 import { BEATS, beat, memoryFocus, range, smoothstep } from '@/lib/timeline';
 import { registerAnchor } from '@/lib/store';
+import { KEY_IDS, hasAllKeys, keyStore } from '@/lib/keys';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
 import { Countdown } from './Countdown';
 import { HeartText } from './HeartText';
@@ -114,14 +115,17 @@ export function ReasonsOverlay() {
 
 interface FinaleOverlayProps {
   onOpenGift: () => void;
+  /** Opens the secret chapter, or explains how to when keys are still missing. */
+  onSecret: () => void;
 }
 
-export function FinaleOverlay({ onOpenGift }: FinaleOverlayProps) {
+export function FinaleOverlay({ onOpenGift, onSecret }: FinaleOverlayProps) {
   const letter = useRef<HTMLDivElement>(null);
   const letterCard = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
+  const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const footer = useRef<HTMLParagraphElement>(null);
-  const { gift, footer: footerText } = birthdayConfig;
+  const { gift, keys, footer: footerText } = birthdayConfig;
 
   useProgressFrame((p) => {
     const l = smoothstep(beat(p, BEATS.letter));
@@ -131,7 +135,7 @@ export function FinaleOverlay({ onOpenGift }: FinaleOverlayProps) {
         `translateY(${((1 - l) * 70).toFixed(1)}px) rotateX(${((1 - l) * 28).toFixed(2)}deg) rotate(${(-1.2 + (1 - l) * 3).toFixed(2)}deg) scale(${(0.9 + l * 0.1).toFixed(3)})`;
     }
     const c = smoothstep(beat(p, BEATS.cta));
-    applyFade(button.current, c, true);
+    applyFade(actions.current, c, true);
     applyFade(footer.current, c);
   });
 
@@ -142,10 +146,16 @@ export function FinaleOverlay({ onOpenGift }: FinaleOverlayProps) {
           <LoveLetter />
         </div>
       </div>
-      <button ref={button} type="button" className={styles.giftButton} onClick={onOpenGift}>
-        {gift.buttonLabel}
-        <GiftIcon />
-      </button>
+      <div ref={actions} className={styles.endActions}>
+        <button type="button" className={styles.giftButton} onClick={onOpenGift}>
+          {gift.buttonLabel}
+          <GiftIcon />
+        </button>
+        <button type="button" className={styles.secretButton} onClick={onSecret}>
+          {keys.enterSecretLabel}
+          {!hasAllKeys(found) && <span className={styles.secretCount}>{`${found.length} / ${KEY_IDS.length} ${keys.countLabel}`}</span>}
+        </button>
+      </div>
       <p ref={footer} className={styles.footer}><HeartText>{footerText}</HeartText></p>
     </>
   );

@@ -103,11 +103,15 @@ export interface BirthdayConfig {
       foundLabel: string;
       showLabel: string;
       closeLabel: string;
+      /** Opens the secret chapter without the missing keys; offered on the last page only. */
+      skipLabel: string;
       /** Read out for the key row, which reopens the dialog. */
       openLabel: string;
     };
     /** Label of the indicator button once all keys are found. */
     enterSecretLabel: string;
+    /** Follows the count on the last page, e.g. "1 / 5 keys". */
+    countLabel: string;
   };
   /** The landing gate: drag the golden key into the heart lock to begin. */
   gate: {
