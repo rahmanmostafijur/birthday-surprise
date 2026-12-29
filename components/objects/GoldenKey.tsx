@@ -168,6 +168,8 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
     const t = state.clock.elapsedTime;
     const m = experience.motion;
     if (collected && collectedAt.current === null) collectedAt.current = t;
+    // The clock restarts after the canvas has been paused: treat the flourish as finished.
+    if (collectedAt.current !== null && collectedAt.current > t) collectedAt.current = t - COLLECT_SECONDS;
     const hover = experience.keyHover === id ? 1 : 0;
 
     if (collectedAt.current === null) {

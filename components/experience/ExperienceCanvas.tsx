@@ -11,8 +11,11 @@ import { experience } from '@/lib/store';
 
 const DPR_STEP = 0.25;
 const MAX_DPR = 2;
-/** Last resort for weak GPUs on big screens: slightly soft beats stuttering. */
-const MIN_DPR = 0.75;
+/**
+ * Resolution floor on dense screens. Ordinary screens never drop below their
+ * own pixels: a stretched picture blurs everything, and it would stay that way.
+ */
+const MIN_DPR = 1.25;
 const TRANSMISSION_SCALE = 0.5;
 
 /**
@@ -62,10 +65,10 @@ function useAdaptiveQuality(): AdaptiveQuality {
       setAntialias('smaa');
       return;
     }
-    const next = Math.max(MIN_DPR, dprRef.current - DPR_STEP);
+    const next = Math.max(Math.min(MIN_DPR, initial.ceiling), dprRef.current - DPR_STEP);
     capRef.current = next;
     applyDpr(next);
-  }, [applyDpr]);
+  }, [applyDpr, initial.ceiling]);
 
   const handleIncline = useCallback(() => {
     applyDpr(Math.min(capRef.current, dprRef.current + DPR_STEP));
@@ -76,10 +79,12 @@ function useAdaptiveQuality(): AdaptiveQuality {
 
 interface ExperienceCanvasProps {
   onReady: () => void;
+  /** Stops rendering while something opaque covers the scene. */
+  paused: boolean;
 }
 
 /** The single, page-wide WebGL canvas behind every chapter. */
-export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
+export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasProps) {
   useEffect(() => {
     const onMove = (e: PointerEvent): void => {
       if (e.pointerType !== 'mouse') return;
@@ -101,6 +106,7 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
   return (
     <Canvas
       shadows="percentage"
+      frameloop={paused ? 'never' : 'always'}
       dpr={dpr}
       camera={{ fov: 40, near: 0.1, far: 900, position: [0, 0.35, 9.6] }}
       gl={{
@@ -120,7 +126,7 @@ export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
       <color attach="background" args={['#0d0816']} />
       <fogExp2 attach="fog" args={['#21102a', 0.036]} />
       {/* Slower devices shed multisampling, then resolution, rather than drop frames. */}
-      {ready && (
+      {ready && !paused && (
         <PerformanceMonitor
           ms={MONITOR_WINDOW_MS}
           iterations={MONITOR_SAMPLES}

@@ -7,6 +7,8 @@ import { BEATS, beat, memoryFocus, range, smoothstep } from '@/lib/timeline';
 import { registerAnchor } from '@/lib/store';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
 import { Countdown } from './Countdown';
+import { HeartText } from './HeartText';
+import { GiftIcon, HeartIcon } from './Icons';
 import { LoveLetter } from './LoveLetter';
 import styles from './ui.module.css';
 
@@ -45,11 +47,11 @@ export function IntroOverlay({ remaining, isToday, showScrollHint }: IntroOverla
         <h1 className={`${styles.headline} ${styles.goldText}`}>{intro.headline}</h1>
       </div>
       <div ref={(el) => { countdown.current = el; registerAnchor('countdown', el); }} className={styles.anchored}>
-        <Countdown remaining={remaining} arrivedLabel={intro.arrivedLine} />
+        <Countdown remaining={remaining} arrivedLabel={formatBirthdayDate(birthday)} />
       </div>
       <div ref={(el) => { comeBack.current = el; registerAnchor('comeBack', el); }} className={styles.anchored}>
         <div className={styles.comeBack}>
-          <div className={styles.divider} aria-hidden="true">♥</div>
+          <div className={styles.divider} aria-hidden="true"><HeartIcon /></div>
           <p className={`${styles.script} ${styles.goldText}`} style={{ margin: 0 }}>
             {arrived ? intro.arrivedLine : `${intro.comeBackPrefix} ${formatBirthdayDate(birthday)}`}
           </p>
@@ -89,11 +91,7 @@ export function StoryOverlay() {
         <p>{story.subheading}</p>
       </div>
       <div ref={caption} className={styles.caption} aria-live="polite">
-        {memory && (
-          <>
-            <p className={styles.captionText}>{memory.caption}</p>
-          </>
-        )}
+        {memory && <p className={styles.captionText}>{memory.caption}</p>}
       </div>
     </>
   );
@@ -140,15 +138,15 @@ export function FinaleOverlay({ onOpenGift }: FinaleOverlayProps) {
   return (
     <>
       <div ref={letter} className={styles.letterWrap}>
-        <div ref={letterCard} className={styles.letter} tabIndex={0} aria-label="Love letter">
+        <div ref={letterCard} className={styles.letter} role="group" tabIndex={0} aria-label="Love letter">
           <LoveLetter />
         </div>
       </div>
       <button ref={button} type="button" className={styles.giftButton} onClick={onOpenGift}>
         {gift.buttonLabel}
-        <span aria-hidden="true">🎁</span>
+        <GiftIcon />
       </button>
-      <p ref={footer} className={styles.footer}>{footerText}</p>
+      <p ref={footer} className={styles.footer}><HeartText>{footerText}</HeartText></p>
     </>
   );
 }

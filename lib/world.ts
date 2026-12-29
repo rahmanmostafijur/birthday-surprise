@@ -112,8 +112,8 @@ function buildCameraKeys(curve: CatmullRomCurve3, memories: MemoryPlacement[], c
     { p: 0.153, pos: [0, 0.7, -22], look: [0, 0.9, rz] },
     { p: 0.178, pos: [rx, 1.0, rz + 14], look: [0, 0.9, rz - 1] },
     { p: 0.215, pos: [0, 0.75, rz + 10.5], look: [0, 0.65, rz - 1] },
-    { p: 0.258, pos: [3.6 * swing, 0.05, rz + 7], look: [0, 0.15, rz] },
-    { p: 0.3, pos: [-3.4 * swing, 0.9, rz + 7.5], look: [0, 0.45, rz - 0.5] },
+    { p: 0.258, pos: [3.4 * swing, 0.25, rz + 8.2], look: [0, 0.35, rz] },
+    { p: 0.3, pos: [-3.2 * swing, 0.9, rz + 8.4], look: [0, 0.55, rz - 0.5] },
     { p: 0.335, pos: [0, 1.5, rz + 9.5], look: [0, 0.85, rz - 1] },
   ].map((key) => frame(key, k));
 

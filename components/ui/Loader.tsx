@@ -1,6 +1,7 @@
 'use client';
 
 import { useProgress } from '@react-three/drei';
+import { HeartIcon } from './Icons';
 import styles from './ui.module.css';
 
 interface LoaderProps {
@@ -14,7 +15,7 @@ export function Loader({ ready }: LoaderProps) {
   return (
     <div className={`${styles.loader} ${ready ? styles.loaderHidden : ''}`} aria-hidden={ready} role="status">
       <div className={styles.loaderInner}>
-        <span className={styles.loaderHeart} aria-hidden="true">♥</span>
+        <span className={styles.loaderHeart} aria-hidden="true"><HeartIcon /></span>
         <span>Preparing something special…</span>
         <div className={styles.loaderBar}>
           <span style={{ transform: `scaleX(${shown})` }} />

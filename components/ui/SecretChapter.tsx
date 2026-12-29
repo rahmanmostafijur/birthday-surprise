@@ -5,6 +5,8 @@ import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { silenceVoices } from '@/lib/audio';
 import { experience, resetSecret } from '@/lib/store';
+import { HeartText } from './HeartText';
+import { BackIcon } from './Icons';
 import { useVoice, VoiceControls } from './Voice';
 import ui from './ui.module.css';
 import styles from './surprises.module.css';
@@ -144,7 +146,7 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
       <p ref={unlock} className={`${styles.secretUnlock} ${ui.goldText}`}>{secret.unlockLine}</p>
 
       <button ref={back} type="button" className={`${styles.ghostPill} ${styles.secretBack}`} onClick={leave}>
-        <span aria-hidden="true">←</span> {secret.backLabel}
+        <BackIcon /> {secret.backLabel}
       </button>
 
       <div ref={heading} className={styles.secretHeading}>
@@ -159,13 +161,15 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
             data-write
             className={`${i === 0 ? styles.secretSalutation : ''} ${i === lines.length - 1 ? styles.secretClosing : ''} ${voice.active === i ? styles.reading : ''}`}
           >
-            {line}
+            <HeartText>{line}</HeartText>
           </p>
         ))}
         <VoiceControls voice={voice} label={secret.voice.label} />
       </div>
 
-      <p ref={finale} className={`${styles.secretFinal} ${ui.goldText}`}>{secret.finalMessage}</p>
+      <p ref={finale} className={styles.secretFinal}>
+        <span className={`${ui.goldText} ${styles.goldLines}`}><HeartText>{secret.finalMessage}</HeartText></span>
+      </p>
     </div>
   );
 }

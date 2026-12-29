@@ -7,6 +7,7 @@ import { resolveBirthday } from '@/lib/countdown';
 import { detectQuality, hasWebGL, prefersReducedMotion } from '@/lib/device';
 import { experience } from '@/lib/store';
 import { ScrollController } from './ScrollController';
+import { SceneBoundary } from './SceneBoundary';
 import { StaticExperience } from './StaticExperience';
 import { IntroOverlay, StoryOverlay, ReasonsOverlay, FinaleOverlay } from '@/components/ui/Overlays';
 import { useCountdown } from '@/components/ui/Countdown';
@@ -77,6 +78,7 @@ export default function BirthdayExperience() {
   const [mode, setMode] = useState<Mode>('pending');
   const [ready, setReady] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [giftCovers, setGiftCovers] = useState(false);
   const [preview, setPreview] = useState(false);
   const arrived = useBirthdayArrived();
   const locked = birthdayConfig.lockUntilBirthday && !arrived && !preview;
@@ -91,6 +93,7 @@ export default function BirthdayExperience() {
     window.scrollTo(0, 0);
   }, []);
 
+  const onSceneFail = useCallback(() => setMode('static'), []);
   const onReady = useCallback(() => setReady(true), []);
   const openGift = useCallback(() => setGiftOpen(true), []);
   const closeGift = useCallback(() => setGiftOpen(false), []);
@@ -103,8 +106,10 @@ export default function BirthdayExperience() {
   if (mode === 'static') {
     return (
       <>
-        <StaticExperience onOpenGift={openGift} />
-        <MusicButton />
+        <div inert={giftOpen}>
+          <StaticExperience locked={locked} onOpenGift={openGift} />
+          <MusicButton />
+        </div>
         <GiftReveal open={giftOpen} onClose={closeGift} />
       </>
     );
@@ -113,9 +118,13 @@ export default function BirthdayExperience() {
   return (
     <main>
       <ScreenReaderStory />
-      {mode === 'webgl' && <Canvas3D onReady={onReady} />}
+      {mode === 'webgl' && (
+        <SceneBoundary onFail={onSceneFail}>
+          <Canvas3D onReady={onReady} paused={giftCovers} />
+        </SceneBoundary>
+      )}
       <FlashOverlay />
-      <div className={`journey-overlays ${secretOpen ? 'journey-overlays-hidden' : ''}`} inert={secretOpen}>
+      <div className={`journey-overlays ${secretOpen ? 'journey-overlays-hidden' : ''}`} inert={secretOpen || giftOpen}>
         <IntroLayer gateOpen={gateOpen} />
         {ready && !locked && <LockGate />}
         <StoryOverlay />
@@ -127,9 +136,11 @@ export default function BirthdayExperience() {
       </div>
       <DimVeil />
       <SecretChapter open={secretOpen} onClosed={closeSecret} />
-      <MusicButton />
+      <div inert={giftOpen}>
+        <MusicButton />
+      </div>
       <ScrollController locked={locked || !ready || !gateOpen} />
-      <GiftReveal open={giftOpen} onClose={closeGift} />
+      <GiftReveal open={giftOpen} onClose={closeGift} onCovered={setGiftCovers} />
       <Loader ready={ready} />
     </main>
   );

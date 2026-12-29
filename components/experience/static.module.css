@@ -15,8 +15,10 @@
 }
 
 .lock {
-  font-size: 30px;
-  filter: sepia(1) saturate(3) hue-rotate(-15deg) drop-shadow(0 0 10px rgba(255, 190, 110, 0.6));
+  font-size: 38px;
+  line-height: 1;
+  color: var(--gold);
+  filter: drop-shadow(0 2px 10px rgba(255, 190, 110, 0.4));
 }
 
 .headline {
@@ -44,6 +46,7 @@
   margin: 0 auto;
   padding: 48px clamp(18px, 5vw, 64px) 64px;
   border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 60px rgba(10, 3, 12, 0.35);
   background: linear-gradient(180deg, #fbe3df 0%, #f7d9d3 60%, #f2cfc8 100%);
   color: #4a1d2c;
 }
@@ -66,7 +69,7 @@
 }
 
 .heart {
-  color: #c8102e;
+  font-size: 0.8em;
 }
 
 .portrait {
@@ -126,14 +129,19 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
 }
 
 .reasons li {
+  flex: 0 1 252px;
+  display: grid;
+  place-items: center;
   padding: 18px;
   text-align: center;
+  text-wrap: balance;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.45);
   border: 1px solid rgba(201, 144, 120, 0.4);
@@ -141,6 +149,8 @@
 }
 
 .reasons .featured {
+  display: block;
+  flex-basis: 100%;
   font-family: var(--font-script);
   font-size: 24px;
   background: #fbf0de;
@@ -152,8 +162,10 @@
 }
 
 .giftButton {
-  display: block;
-  margin: 40px auto 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 44px auto 18px;
   padding: 15px 38px;
   border: 1px solid rgba(255, 240, 210, 0.8);
   border-radius: 999px;
@@ -163,6 +175,15 @@
   font-size: 19px;
   cursor: pointer;
   box-shadow: 0 10px 30px rgba(217, 154, 85, 0.45);
+  transition: filter 0.3s ease, scale 0.2s ease;
+}
+
+.giftButton:hover {
+  filter: brightness(1.05);
+}
+
+.giftButton:active {
+  scale: 0.97;
 }
 
 .footer {

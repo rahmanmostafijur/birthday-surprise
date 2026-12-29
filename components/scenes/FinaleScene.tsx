@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { PlaneGeometry } from 'three';
 import { LuxuryGiftBox } from '@/components/objects/LuxuryGiftBox';
 import { HiddenKey } from '@/components/objects/GoldenKey';
@@ -10,6 +11,8 @@ import { RoseCluster } from '@/components/objects/RoseCluster';
 import { Column, Floor } from '@/components/atmosphere/Ground';
 import { materials } from '@/components/objects/materials';
 import { FLOOR_Y, ORIGINS } from '@/lib/world';
+import { range, smoothstep } from '@/lib/timeline';
+import { experience } from '@/lib/store';
 
 const TABLE_HEIGHT = 1.3;
 const TABLE_TOP = FLOOR_Y + TABLE_HEIGHT;
@@ -28,10 +31,32 @@ const CANDLES: CandleSpec[] = [
 interface DrapesProps {
   position?: [number, number, number];
   rotationY?: number;
+  /** Scroll window over which the drapes appear. Without it they are always solid. */
+  fadeIn?: readonly [number, number];
 }
 
+/** Once the camera is close enough for them to fill the view; from afar they read as a slab. */
+const DRAPES_FADE_IN = [0.814, 0.838] as const;
+/** Just after the (also see-through) floor behind them, before every glow in front. */
+const DRAPES_RENDER_ORDER = -4;
+
 /** Heavy velvet drapes (far behind the table here; also used in the secret chapter). */
-export function Drapes({ position = [0, FLOOR_Y + 6, -9], rotationY = 0 }: DrapesProps) {
+export function Drapes({ position = [0, FLOOR_Y + 6, -9], rotationY = 0, fadeIn }: DrapesProps) {
+  const fades = fadeIn !== undefined;
+  const material = useMemo(() => {
+    if (!fades) return materials.velvet();
+    const own = materials.velvet().clone();
+    own.transparent = true;
+    own.depthWrite = false;
+    return own;
+  }, [fades]);
+  useEffect(() => () => {
+    if (fades) material.dispose();
+  }, [fades, material]);
+  useFrame(() => {
+    if (fadeIn) material.opacity = smoothstep(range(experience.progress, ...fadeIn));
+  });
+
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(26, 12, 220, 1);
     const pos = g.attributes.position;
@@ -43,14 +68,23 @@ export function Drapes({ position = [0, FLOOR_Y + 6, -9], rotationY = 0 }: Drape
     return g;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} material={materials.velvet()} position={position} rotation-y={rotationY} receiveShadow />;
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      position={position}
+      rotation-y={rotationY}
+      renderOrder={fades ? DRAPES_RENDER_ORDER : 0}
+      receiveShadow
+    />
+  );
 }
 
 /** Chapter 5: the gift on a velvet table. */
 export function FinaleScene() {
   return (
     <group position={[...ORIGINS.finale]}>
-      <Drapes />
+      <Drapes fadeIn={DRAPES_FADE_IN} />
       <Floor position={[0, FLOOR_Y, -2]} />
       <group position={[0, FLOOR_Y, 0]}>
         <VelvetTable height={TABLE_HEIGHT} />

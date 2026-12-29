@@ -28,7 +28,7 @@ export const birthdayConfig: BirthdayConfig = {
   intro: {
     headline: 'Something special is waiting for you...',
     comeBackPrefix: 'Come back on',
-    arrivedLine: 'It’s your day. Scroll, my love',
+    arrivedLine: 'It’s your day, my love',
     scrollHint: 'Scroll to open',
   },
 

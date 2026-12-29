@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
+import { HeartText } from './HeartText';
 import { useVoice, VoiceControls } from './Voice';
 import ui from './ui.module.css';
 import styles from './surprises.module.css';
@@ -72,7 +73,7 @@ export function LoveLetter() {
     <>
       {stage !== 'open' && (
         <div ref={envelope} className={styles.envelope}>
-          <p data-fade className={`${styles.envelopeLabel} ${ui.goldText}`}>{envelopeLabel}</p>
+          <p data-fade className={styles.envelopeLabel}>{envelopeLabel}</p>
           <span data-fade className={styles.crease} aria-hidden="true" />
           <button type="button" className={styles.waxSeal} onClick={breakSeal} aria-label={`${sealHint}: break the wax seal and open the letter`}>
             <span data-half="l" className={`${styles.sealHalf} ${styles.sealHalfL}`} aria-hidden="true" />
@@ -95,7 +96,7 @@ export function LoveLetter() {
             data-write
             className={`${styles.letterLine} ${i === 0 ? ui.letterSalutation : ''} ${i === lines.length - 1 ? ui.letterClosing : ''} ${voice.active === i ? styles.reading : ''}`}
           >
-            {text}
+            <HeartText>{text}</HeartText>
           </p>
         ))}
         <div ref={controls} className={styles.letterControls}>

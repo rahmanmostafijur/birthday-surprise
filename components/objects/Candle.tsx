@@ -156,6 +156,8 @@ export function CakeFlame({ position, size = 1, threshold }: CakeFlameProps) {
     }
 
     const now = state.clock.elapsedTime;
+    // The clock restarts after the canvas has been paused (see ExperienceCanvas).
+    if (outAt.current > now) outAt.current = 0;
     if (life <= 0.02 && outAt.current < 0) outAt.current = now;
     if (life > 0.5) outAt.current = -1;
     const pts = smoke.current;

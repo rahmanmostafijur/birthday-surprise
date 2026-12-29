@@ -19,8 +19,8 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three';
-import { createHalfHeartShape, createKeyholeShape, heartOutline } from '@/lib/geometry/heart';
-import { getFiligreeTexture, getGlowTexture } from '@/lib/textures';
+import { createHalfHeartShape, createKeyholeGeometry, createKeyholeRim, heartOutline } from '@/lib/geometry/heart';
+import { getFiligreeTexture, getGlowTexture, getKeyholeTexture } from '@/lib/textures';
 import { easeInOutCubic, easeOutCubic } from '@/lib/timeline';
 import { experience } from '@/lib/store';
 import { materials } from './materials';
@@ -30,6 +30,7 @@ export const DOOR_SCALE = 2.2;
 const LEAF_DEPTH = 0.14;
 /** Keyhole position on the door, relative to the door's centre. */
 export const KEYHOLE: [number, number, number] = [0, -0.38, LEAF_DEPTH / 2 + 0.06];
+const KEYHOLE_SIZE = 1.25;
 const OPEN_ANGLE = 1.75;
 const SUNK = -4.4;
 
@@ -90,7 +91,8 @@ export function HeartDoor() {
       rim: new TubeGeometry(new CatmullRomCurve3(rimPts, true), 320, 0.11, 12, true),
       wall: buildWall(),
       seal: new ShapeGeometry(new Shape(heartOutline(DOOR_SCALE * 1.04, 128)), 24),
-      keyhole: new ExtrudeGeometry(createKeyholeShape(1.25), { depth: 0.02, bevelEnabled: false }),
+      keyhole: createKeyholeGeometry(KEYHOLE_SIZE),
+      keyholeRim: createKeyholeRim(KEYHOLE_SIZE),
     };
   }, []);
 
@@ -101,7 +103,7 @@ export function HeartDoor() {
       map: getFiligreeTexture(), emissiveMap: getFiligreeTexture(), emissive: new Color('#ffb86b'),
       emissiveIntensity: 0.4, metalness: 0.55, roughness: 0.38,
     });
-    const keyholeMat = new MeshBasicMaterial({ color: new Color('#ffd9a0'), toneMapped: false });
+    const keyholeMat = new MeshBasicMaterial({ map: getKeyholeTexture(), color: new Color('#fff0d8'), toneMapped: false });
     const floodMat = new MeshBasicMaterial({
       map: getGlowTexture(), color: new Color('#fff1cf').multiplyScalar(2.2), transparent: true, opacity: 0,
       depthWrite: false, blending: AdditiveBlending, toneMapped: false,
@@ -116,6 +118,7 @@ export function HeartDoor() {
     geo.wall.dispose();
     geo.seal.dispose();
     geo.keyhole.dispose();
+    geo.keyholeRim.dispose();
     Object.values(mats).forEach((m) => m.dispose());
   }, [geo, mats]);
 
@@ -136,7 +139,7 @@ export function HeartDoor() {
     if (right.current) right.current.rotation.y = -open * OPEN_ANGLE;
     mats.rim.emissiveIntensity = 0.2 + up * (0.7 + Math.sin(t * 2.2) * 0.15) + s.insert * 0.8;
     mats.panel.emissiveIntensity = 0.4 + up * 0.8 + s.insert * 1.2;
-    mats.keyholeMat.color.setRGB(1, 0.85, 0.63).multiplyScalar(1.2 + up * 2 + s.insert * 5 + Math.sin(t * 3) * 0.3);
+    mats.keyholeMat.color.setRGB(1, 0.92, 0.78).multiplyScalar(1.2 + up * 2 + s.insert * 5 + Math.sin(t * 3) * 0.3);
     if (keyhole.current) keyhole.current.visible = open < 0.08;
     if (flood.current) {
       const light = Math.min(1, open * 1.3 + s.flood);
@@ -163,7 +166,9 @@ export function HeartDoor() {
             </group>
           </group>
         ))}
-        <mesh ref={keyhole} geometry={geo.keyhole} material={mats.keyholeMat} position={KEYHOLE} />
+        <mesh ref={keyhole} geometry={geo.keyhole} material={mats.keyholeMat} position={KEYHOLE}>
+          <mesh geometry={geo.keyholeRim} material={mats.rim} />
+        </mesh>
       </group>
     </group>
   );

@@ -76,7 +76,7 @@ export function GrandPortrait({ src, position, width = 2.4, height = 3.0 }: Gran
       outer: ring(width + 0.56, height + 0.56, width + 0.06, height + 0.06, 0.14, 0.05),
       lip: ring(width + 0.14, height + 0.14, width, height, 0.05, 0.012),
       photo: new MeshBasicMaterial({ map: texture, color: new Color(0.6, 0.58, 0.58) }),
-      glass: new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.06, clearcoat: 1, depthWrite: false }),
+      glass: new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.06, clearcoat: 0.5, clearcoatRoughness: 0.55, depthWrite: false }),
       halo: new MeshBasicMaterial({
         map: getGlowTexture(), color: '#ffb46a', transparent: true, opacity: 0.1,
         blending: AdditiveBlending, depthWrite: false, toneMapped: false,

@@ -4,14 +4,20 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* The gradient only paints inside the box: leave room for the tails of p, y and g. */
+  padding-bottom: 0.16em;
   filter: drop-shadow(0 0 14px rgba(255, 190, 110, 0.28)) drop-shadow(0 2px 2px rgba(20, 6, 14, 0.5));
 }
 
-.layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10;
+.heartIcon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.06em;
+  color: #e2485f;
+}
+
+.keepTogether {
+  white-space: nowrap;
 }
 
 .anchored {
@@ -30,7 +36,13 @@
   justify-content: center;
   gap: 14px;
   color: var(--gold);
-  font-size: 13px;
+  font-size: 15px;
+}
+
+.divider .heartIcon,
+.loaderHeart .heartIcon {
+  display: block;
+  color: inherit;
 }
 
 .divider::before,
@@ -91,6 +103,7 @@
 }
 
 .arrived {
+  margin: 0;
   font-family: var(--font-script);
   font-size: 40px;
   text-align: center;
@@ -121,8 +134,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
-  letter-spacing: 0.32em;
+  font-size: 12px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgba(255, 233, 210, 0.7);
   z-index: 11;
@@ -147,6 +160,7 @@
 @media (max-aspect-ratio: 9/10) {
   .headline {
     white-space: normal;
+    text-wrap: balance;
     max-width: 11.5em;
     font-size: 50px;
     line-height: 1.18;
@@ -155,7 +169,7 @@
   .countdown {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 8px;
+    row-gap: 4px;
   }
 
   .unit {
@@ -167,11 +181,12 @@
   }
 
   .digits {
-    font-size: 52px;
+    font-size: 47px;
   }
 
   .label {
-    font-size: 17px;
+    margin-top: 0;
+    font-size: 16px;
   }
 
   .script {
@@ -217,31 +232,12 @@
   text-shadow: 0 2px 18px rgba(10, 3, 12, 0.9);
 }
 
-.captionDate {
-  display: inline-block;
-  font-size: 12px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--amber);
-  padding: 6px 16px;
-  border: 1px solid rgba(232, 187, 114, 0.45);
-  border-radius: 999px;
-  background: rgba(23, 13, 34, 0.45);
-  box-shadow: 0 0 22px rgba(255, 190, 110, 0.25);
-}
-
-.captionTitle {
-  margin: 12px 0 2px;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(26px, 2.6vw, 36px);
-}
-
 .captionText {
   margin: 0;
   font-family: var(--font-script);
   font-size: clamp(21px, 2vw, 28px);
   color: var(--cream);
+  text-wrap: balance;
 }
 
 /* ───────────── Finale ───────────── */
@@ -292,29 +288,12 @@
   margin-top: 0.7em !important;
   text-align: right;
   font-size: 1.12em;
-  padding-right: 3.2em;
-}
-
-.seal {
-  position: absolute;
-  right: clamp(14px, 2.4vw, 28px);
-  bottom: clamp(12px, 2vw, 22px);
-  width: 58px;
-  height: 58px;
-  border-radius: 46% 54% 50% 50%;
-  background: radial-gradient(circle at 35% 30%, #d8394f, #8e0f24 55%, #5c0716 100%);
-  box-shadow: 0 4px 10px rgba(60, 0, 10, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 150, 160, 0.4);
-  display: grid;
-  place-items: center;
-  color: #ffd08a;
-  font-size: 22px;
-  text-shadow: 0 1px 0 rgba(60, 0, 10, 0.6);
 }
 
 .giftButton {
   position: fixed;
   left: 50%;
-  bottom: max(6.5vh, 50px);
+  bottom: max(6.5vh, 60px);
   transform: translateX(-50%);
   z-index: 13;
   display: inline-flex;
@@ -330,7 +309,13 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 0 0 4px rgba(232, 187, 114, 0.15), 0 10px 30px rgba(255, 170, 80, 0.35), 0 0 50px rgba(255, 190, 110, 0.35);
-  transition: box-shadow 0.3s ease, filter 0.3s ease;
+  transition: box-shadow 0.3s ease, filter 0.3s ease, scale 0.2s ease;
+}
+
+.giftButton:active,
+.music:active,
+.revealClose:active {
+  scale: 0.97;
 }
 
 @media (max-width: 600px) {
@@ -354,12 +339,6 @@
     line-height: 1.38;
   }
 
-  .seal {
-    width: 46px;
-    height: 46px;
-    font-size: 18px;
-  }
-
   .giftButton {
     padding: 13px 30px;
     font-size: 18px;
@@ -377,6 +356,7 @@
   bottom: 24px;
   transform: translateX(-50%);
   z-index: 12;
+  margin: 0;
   white-space: nowrap;
   font-family: var(--font-serif);
   font-style: italic;
@@ -444,7 +424,7 @@
   -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
   box-shadow: 0 0 18px rgba(255, 190, 110, 0.18);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, scale 0.2s ease;
 }
 
 .music:hover {
@@ -585,6 +565,7 @@
 
 .revealPhoto {
   position: relative;
+  margin: 0;
   width: min(300px, 66vw);
   padding: 12px 12px 46px;
   background: linear-gradient(170deg, #fbf0de, #efdcc0);
@@ -625,6 +606,8 @@
   font-family: var(--font-serif);
   font-size: clamp(16px, 1.6vw, 19px);
   line-height: 1.7;
+  text-wrap: pretty;
+  max-width: 62ch;
   color: rgba(255, 240, 223, 0.92);
 }
 
@@ -650,4 +633,59 @@
   color: var(--cream);
   font-size: 14px;
   cursor: pointer;
+  transition: border-color 0.3s ease, scale 0.2s ease;
+}
+
+.revealClose:hover {
+  border-color: var(--gold);
+}
+
+/* Phones held sideways: keep the letter clear of the key row and the gift button. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .heading {
+    top: 20px;
+  }
+
+  .caption {
+    bottom: 32px;
+  }
+
+  .letterWrap {
+    top: 14px;
+    width: min(520px, calc(100vw - 330px));
+  }
+
+  .letter {
+    max-height: calc(100vh - 118px);
+    padding: 14px 26px;
+    font-size: 16px;
+    line-height: 1.32;
+  }
+
+  .giftButton {
+    bottom: 44px;
+    padding: 9px 28px;
+    font-size: 17px;
+  }
+
+  .footer {
+    bottom: 19px;
+    font-size: 13px;
+  }
+
+  .scrollHint {
+    bottom: 22px;
+  }
+
+  .scrollHint span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollHint span,
+  .musicPlaying::after,
+  .loaderHeart {
+    animation: none;
+  }
 }

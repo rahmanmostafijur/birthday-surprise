@@ -5,12 +5,22 @@ import { useFrame } from '@react-three/fiber';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { InstancedMesh, LatheGeometry, Mesh, Object3D, Vector2, Vector3 } from 'three';
 import { experience } from '@/lib/store';
+import { getFloorFadeTexture } from '@/lib/textures';
 import { materials } from '@/components/objects/materials';
 
 interface FloorProps {
   position?: [number, number, number];
   size?: number;
+  /** Dissolve the far edge into the sky (off for floors enclosed by walls). */
+  fadeEdge?: boolean;
 }
+
+/**
+ * A dissolving floor skips the depth buffer, or its invisible edge would slice
+ * floating lights in half.
+ * Drawn before every other see-through object, so glows and petals land on top of it.
+ */
+const FLOOR_RENDER_ORDER = -5;
 
 /** True when the object and every ancestor are visible. */
 function isShown(object: Object3D | null): boolean {
@@ -51,7 +61,8 @@ function pickMirrorOwner(camera: Vector3): Mesh | null {
  * The mirror re-renders the whole scene every frame even when its chapter is
  * hidden, so it is mounted only while it is the nearest floor on screen.
  */
-export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
+export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true }: FloorProps) {
+  const alphaMap = fadeEdge ? getFloorFadeTexture() : null;
   const high = experience.quality === 'high';
   const mesh = useRef<Mesh>(null);
   const mirroredRef = useRef(high);
@@ -79,7 +90,7 @@ export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
   });
 
   return (
-    <mesh ref={mesh} position={position} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+    <mesh ref={mesh} position={position} rotation={[-Math.PI / 2, 0, 0]} renderOrder={FLOOR_RENDER_ORDER} receiveShadow>
       <planeGeometry args={[size, size]} />
       {mirrored ? (
         <MeshReflectorMaterial
@@ -94,9 +105,12 @@ export function Floor({ position = [0, 0, 0], size = 90 }: FloorProps) {
           color="#1a0f1d"
           metalness={0.55}
           mirror={0.55}
+          transparent={fadeEdge}
+          depthWrite={!fadeEdge}
+          alphaMap={alphaMap}
         />
       ) : (
-        <meshStandardMaterial color="#1c1020" roughness={0.32} metalness={0.5} />
+        <meshStandardMaterial color="#1c1020" roughness={0.52} metalness={0.4} transparent={fadeEdge} depthWrite={!fadeEdge} alphaMap={alphaMap} />
       )}
     </mesh>
   );

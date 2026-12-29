@@ -2,7 +2,7 @@
  * Procedural canvas textures. Generated once on the client and cached, so no
  * external image downloads are needed for the ornamental details.
  */
-import { CanvasTexture, SRGBColorSpace, Texture } from 'three';
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import { heartPoint } from './geometry/heart';
 
 const cache = new Map<string, Texture>();
@@ -36,6 +36,41 @@ export function getGlowTexture(): Texture {
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  });
+}
+
+/** Alpha map that dissolves a floor's far edge, so it melts into the horizon haze. */
+export function getFloorFadeTexture(): Texture {
+  return cached('floorFade', () => {
+    const size = 512;
+    const r = size / 2;
+    const [c, ctx] = canvas(size);
+    const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0.28, '#ffffff');
+    g.addColorStop(0.5, '#a8a8a8');
+    g.addColorStop(0.75, '#383838');
+    g.addColorStop(1, '#000000');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return new CanvasTexture(c);
+  });
+}
+
+/** Light spilling through a keyhole: near-white at the bow, amber at the edges. */
+export function getKeyholeTexture(): Texture {
+  return cached('keyhole', () => {
+    const size = 128;
+    const [c, ctx] = canvas(size);
+    const g = ctx.createRadialGradient(size / 2, size * 0.32, 0, size / 2, size * 0.4, size * 0.62);
+    g.addColorStop(0, '#fff6df');
+    g.addColorStop(0.28, '#ffd48f');
+    g.addColorStop(0.62, '#d9782c');
+    g.addColorStop(1, '#6b250c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
     const t = new CanvasTexture(c);
     t.colorSpace = SRGBColorSpace;
     return t;
@@ -154,6 +189,9 @@ export function getPaperTexture(): Texture {
     }
     ctx.putImageData(img, 0, 0);
     const t = new CanvasTexture(c);
+    // Rounded boxes carry UVs beyond 0..1; clamping would smear the edge into streaks.
+    t.wrapS = RepeatWrapping;
+    t.wrapT = RepeatWrapping;
     t.colorSpace = SRGBColorSpace;
     return t;
   });

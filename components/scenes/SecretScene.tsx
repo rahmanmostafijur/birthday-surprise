@@ -172,15 +172,24 @@ function RoseHeartArch({ position }: { position: [number, number, number] }) {
 
 const coneVertex = /* glsl */ `
   varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  varying float vFacing;
+  void main() {
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFacing = abs(dot(normalize(normalMatrix * normal), normalize(mv.xyz)));
+    gl_Position = projectionMatrix * mv;
+  }
 `;
 const coneFragment = /* glsl */ `
   uniform float uTime;
   uniform float uIntensity;
   varying vec2 vUv;
+  varying float vFacing;
   void main() {
     float rays = 0.6 + 0.4 * sin(vUv.x * 38.0 + uTime * 0.35) * sin(vUv.x * 13.0 - uTime * 0.22);
     float fade = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));
+    // Thin out toward the silhouette, so the beam has no hard outline.
+    fade *= smoothstep(0.0, 0.75, vFacing);
     gl_FragColor = vec4(vec3(1.0, 0.8, 0.52) * rays * fade * uIntensity, fade * uIntensity * 0.35);
   }
 `;
@@ -236,7 +245,7 @@ function SecretRoom() {
 
   return (
     <group>
-      <Floor position={[0, FLOOR_Y, 0]} size={40} />
+      <Floor position={[0, FLOOR_Y, 0]} size={40} fadeEdge={false} />
       <group ref={behindDoor}>
         <Drapes position={[0, FLOOR_Y + 6, photo[2] - 2.6]} />
         <Drapes position={[-6.2, FLOOR_Y + 6, 0]} rotationY={Math.PI / 2} />

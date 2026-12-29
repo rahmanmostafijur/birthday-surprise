@@ -1,4 +1,4 @@
-import { Shape, Vector2 } from 'three';
+import { BufferAttribute, CatmullRomCurve3, ExtrudeGeometry, Shape, TubeGeometry, Vector2, Vector3 } from 'three';
 
 /** Vertical offset that centres the classic heart curve on y = 0. */
 const CENTER_Y = 0.16;
@@ -46,4 +46,26 @@ export function createKeyholeShape(size = 1): Shape {
   s.lineTo(0.05 * size, -0.02 * size);
   s.absarc(0, 0.06 * size, r, -Math.PI * 0.32, Math.PI * 1.32, false);
   return s;
+}
+
+/** The keyhole's face, with UVs spanning its bounding box so it can carry a gradient. */
+export function createKeyholeGeometry(size = 1): ExtrudeGeometry {
+  const geometry = new ExtrudeGeometry(createKeyholeShape(size), { depth: 0.02, bevelEnabled: false });
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  if (!box) return geometry;
+  const pos = geometry.attributes.position;
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    uv[i * 2] = (pos.getX(i) - box.min.x) / (box.max.x - box.min.x);
+    uv[i * 2 + 1] = (pos.getY(i) - box.min.y) / (box.max.y - box.min.y);
+  }
+  geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+  return geometry;
+}
+
+/** A slim raised collar that seats the keyhole in the metal around it. */
+export function createKeyholeRim(size = 1, radius = 0.013): TubeGeometry {
+  const points = createKeyholeShape(size).getSpacedPoints(80).slice(0, -1).map((p) => new Vector3(p.x, p.y, 0.02));
+  return new TubeGeometry(new CatmullRomCurve3(points, true), 160, radius, 8, true);
 }

@@ -16,7 +16,20 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 0 0 4px rgba(232, 187, 114, 0.15), 0 10px 30px rgba(255, 170, 80, 0.3), 0 0 40px rgba(255, 190, 110, 0.3);
-  transition: filter 0.3s ease, box-shadow 0.3s ease;
+  transition: filter 0.3s ease, box-shadow 0.3s ease, scale 0.2s ease, opacity 0.3s ease;
+}
+
+.goldPill:active,
+.ghostPill:active,
+.voiceButton:active,
+.voiceReplay:active {
+  scale: 0.97;
+}
+
+.goldPill:disabled,
+.ghostPill:disabled {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .goldPill:hover {
@@ -25,6 +38,9 @@
 }
 
 .ghostPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 20px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
@@ -36,7 +52,7 @@
   cursor: pointer;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, scale 0.2s ease, opacity 0.3s ease;
 }
 
 .ghostPill:hover {
@@ -72,7 +88,18 @@
   pointer-events: none;
 }
 
+/* Dusk behind the words: the cake stand they sit on is nearly white. */
+.wishPanel::before {
+  content: '';
+  position: absolute;
+  inset: -44px -90px -70px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(18, 6, 18, 0.88), rgba(18, 6, 18, 0.7) 55%, transparent);
+  pointer-events: none;
+}
+
 .wishPrompt {
+  text-wrap: balance;
   margin: 0;
   font-family: var(--font-script);
   font-size: clamp(24px, 2.6vw, 34px);
@@ -92,9 +119,9 @@
 .wishNote {
   margin: 0;
   max-width: 420px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
-  color: rgba(255, 233, 210, 0.72);
+  color: rgba(255, 233, 210, 0.88);
   text-shadow: 0 1px 8px rgba(10, 3, 12, 0.9);
 }
 
@@ -208,15 +235,15 @@
 
 .keyRow {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
 }
 
 .keyIcon {
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
   fill: none;
-  stroke: rgba(232, 187, 114, 0.55);
-  stroke-width: 1.3;
+  stroke: rgba(232, 187, 114, 0.6);
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: stroke 0.6s ease, filter 0.6s ease;
@@ -373,7 +400,7 @@
   font-family: var(--font-script);
   font-size: 1.7em;
   line-height: 1.1;
-  filter: drop-shadow(0 1px 0 rgba(120, 60, 30, 0.35));
+  color: #7d2438;
 }
 
 .crease {
@@ -394,6 +421,8 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  /* On the whole seal: a shadow on the clipped halves is cut off square. */
+  filter: drop-shadow(0 4px 5px rgba(60, 0, 10, 0.4));
   transition: transform 0.35s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -431,7 +460,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 35% 30%, #e0475d, #9a1228 52%, #5c0716 100%);
-  box-shadow: 0 4px 10px rgba(60, 0, 10, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 150, 160, 0.4);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 150, 160, 0.4);
 }
 
 /* Each half is a jagged piece of one round seal, so they can break apart. */
@@ -470,9 +499,9 @@
   margin: 0;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 0.72em;
-  letter-spacing: 0.04em;
-  color: #8a4a3a;
+  font-size: max(0.72em, 14px);
+  letter-spacing: 0.02em;
+  color: #7f3f31;
 }
 
 .letterBody {
@@ -560,18 +589,22 @@
 }
 
 /* Soft dusk halo so gold type stays legible over the bright rose arch and light cone.
-   The final message carries goldText on itself (its background is clipped to the
-   glyphs), so it gets filter shadows only: a ::before halo would paint over it. */
-.secretHeading {
+   The gold sits on a child, never on these elements: goldText clips its own
+   background to the glyphs, so a halo on the same element would paint over them. */
+.secretHeading,
+.secretFinal {
   filter: drop-shadow(0 2px 8px rgba(10, 3, 12, 0.9)) drop-shadow(0 0 18px rgba(10, 3, 12, 0.6));
 }
 
-.secretFinal {
-  filter: drop-shadow(0 1px 2px rgba(10, 3, 12, 0.95)) drop-shadow(0 2px 10px rgba(10, 3, 12, 0.9))
-    drop-shadow(0 0 26px rgba(10, 3, 12, 0.75));
+/* Every wrapped line gets the full gradient, instead of the last ones fading to bronze. */
+.goldLines {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  filter: none;
 }
 
-.secretHeading::before {
+.secretHeading::before,
+.secretFinal::before {
   content: '';
   position: absolute;
   inset: -35% -4%;
@@ -692,7 +725,7 @@
   }
 
   .wishNote {
-    font-size: 11px;
+    font-size: 12px;
     max-width: 300px;
     text-wrap: balance;
   }
@@ -748,9 +781,10 @@
   margin: 0;
   transform: translateX(-50%);
   text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.28em;
+  font-size: 12px;
+  letter-spacing: 0.2em;
   line-height: 1.7;
+  text-wrap: balance;
   text-transform: uppercase;
   color: rgba(255, 233, 210, 0.82);
   pointer-events: none;
@@ -784,6 +818,68 @@
   40% { transform: translateX(calc(-50% + 6px)); }
   60% { transform: translateX(calc(-50% - 4px)); }
   80% { transform: translateX(calc(-50% + 2px)); }
+}
+
+/* Phones held sideways: one compact row, so the cake and its candles stay in view. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .wishPanel {
+    bottom: 22px;
+    width: min(640px, 92vw);
+    gap: 7px;
+  }
+
+  .wishPrompt {
+    font-size: 21px;
+  }
+
+  .wishNote {
+    max-width: none;
+    font-size: 12px;
+  }
+
+  .goldPill,
+  .ghostPill {
+    padding: 8px 18px;
+    font-size: 15px;
+  }
+
+  .wishSuccess {
+    bottom: 34px;
+    font-size: 30px;
+  }
+
+  .gateHint {
+    bottom: 22px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .secretUnlock {
+    top: 20px;
+    font-size: 26px;
+  }
+
+  .secretHeading,
+  .secretFinal {
+    top: 18px;
+    width: min(420px, 46vw);
+  }
+
+  .secretHeading h2 {
+    font-size: 28px;
+  }
+
+  .secretFinal {
+    font-size: 20px;
+  }
+
+  .secretCard {
+    right: max(80px, env(safe-area-inset-right));
+    max-height: calc(100vh - 100px);
+    translate: 0 -38%;
+    font-size: 16px;
+    line-height: 1.34;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

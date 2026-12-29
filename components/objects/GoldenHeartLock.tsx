@@ -21,8 +21,8 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three';
-import { createHalfHeartShape, createKeyholeShape, halfHeartOutline } from '@/lib/geometry/heart';
-import { getFiligreeTexture, getGlowTexture } from '@/lib/textures';
+import { createHalfHeartShape, createKeyholeGeometry, createKeyholeRim, halfHeartOutline } from '@/lib/geometry/heart';
+import { getFiligreeTexture, getGlowTexture, getKeyholeTexture } from '@/lib/textures';
 import { BEATS, beat, easeInOutCubic, easeOutCubic } from '@/lib/timeline';
 import { experience } from '@/lib/store';
 import { gate, gateRefs } from '@/lib/gate';
@@ -33,7 +33,8 @@ const DEPTH = 0.36;
 const BEVEL = 0.1;
 const FRONT_Z = DEPTH / 2 + BEVEL;
 const PANEL_SCALE = 0.84;
-const KEYHOLE_COLOR = new Color('#ffd9a0');
+const KEYHOLE_COLOR = new Color('#fff0d8');
+const KEYHOLE_SIZE = 1.15;
 
 /** UVs that map heart space (-1..1 × panel scale) onto the filigree texture. */
 function remapPanelUVs(geo: BufferGeometry, scale: number): void {
@@ -101,9 +102,10 @@ export function GoldenHeartLock() {
     const L = buildHalf(-1);
     const R = buildHalf(1);
     const shackleArc = new TorusGeometry(0.62, 0.085, 20, 64, Math.PI);
-    const keyholeGeo = new ExtrudeGeometry(createKeyholeShape(1.15), { depth: 0.02, bevelEnabled: false });
+    const keyholeGeo = createKeyholeGeometry(KEYHOLE_SIZE);
+    const keyholeRim = createKeyholeRim(KEYHOLE_SIZE);
     const ringGeo = buildRing(experience.quality === 'high' ? 900 : 420);
-    return { L, R, shackleArc, keyholeGeo, ringGeo };
+    return { L, R, shackleArc, keyholeGeo, keyholeRim, ringGeo };
   }, []);
 
   const mats = useMemo(() => {
@@ -116,7 +118,7 @@ export function GoldenHeartLock() {
       metalness: 0.55,
       roughness: 0.38,
     });
-    const keyholeMat = new MeshBasicMaterial({ color: new Color('#ffd9a0').multiplyScalar(2.2), toneMapped: false });
+    const keyholeMat = new MeshBasicMaterial({ map: getKeyholeTexture(), color: KEYHOLE_COLOR.clone(), toneMapped: false });
     const auraMat = new MeshBasicMaterial({
       map: getGlowTexture(), color: '#ffb35c', transparent: true, opacity: 0.4,
       depthWrite: false, blending: AdditiveBlending, toneMapped: false,
@@ -145,6 +147,7 @@ export function GoldenHeartLock() {
       [parts.L, parts.R].forEach((h) => Object.values(h).forEach((g) => g.dispose()));
       parts.shackleArc.dispose();
       parts.keyholeGeo.dispose();
+      parts.keyholeRim.dispose();
       parts.ringGeo.dispose();
       Object.values(mats).forEach((m) => m.dispose());
     };
@@ -183,7 +186,7 @@ export function GoldenHeartLock() {
 
     mats.gold.emissiveIntensity = 0.15 + glow * 0.45 + split * 0.6;
     mats.panel.emissiveIntensity = 0.35 + glow * 0.9;
-    mats.keyholeMat.color.copy(KEYHOLE_COLOR).multiplyScalar(1.6 + glow * 3 + Math.sin(t * 2.4) * 0.3 + keyLight);
+    mats.keyholeMat.color.copy(KEYHOLE_COLOR).multiplyScalar(1.35 + glow * 3 + Math.sin(t * 2.4) * 0.2 + keyLight);
 
     if (aura.current) {
       const s = 7 + glow * 2.5 + split * 6 + turned * 1.5;
@@ -238,7 +241,9 @@ export function GoldenHeartLock() {
         geometry={parts.keyholeGeo}
         material={mats.keyholeMat}
         position={[0, -SCALE * 0.36, FRONT_Z + 0.006]}
-      />
+      >
+        <mesh geometry={parts.keyholeRim} material={mats.gold} />
+      </mesh>
 
       <mesh ref={core} material={mats.coreMat} position={[0, 0, 0.4]}>
         <planeGeometry args={[1, 1]} />

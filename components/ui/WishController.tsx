@@ -7,6 +7,8 @@ import { BreathDetector } from '@/lib/breath';
 import { range, smoothstep } from '@/lib/timeline';
 import { experience } from '@/lib/store';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
+import { HeartText } from './HeartText';
+import { CandleIcon } from './Icons';
 import ui from './ui.module.css';
 import styles from './surprises.module.css';
 
@@ -209,7 +211,7 @@ export function WishController() {
   return (
     <>
       <div ref={panel} className={styles.wishPanel} role="group" aria-label="Birthday wish">
-        <p className={styles.wishPrompt}>{wish.prompt}</p>
+        <p className={styles.wishPrompt}><HeartText>{wish.prompt}</HeartText></p>
         {phase === 'listening' && mic.current ? (
           <div className={styles.wishButtons}>
             <span className={styles.wishListening} role="status">
@@ -222,7 +224,7 @@ export function WishController() {
           <div className={styles.wishButtons}>
             <button type="button" className={styles.goldPill} onClick={listen} disabled={phase === 'listening'}>
               {wish.micButton}
-              <span aria-hidden="true">🕯️</span>
+              <CandleIcon />
             </button>
             <button type="button" className={styles.ghostPill} onClick={tapToBlow} disabled={phase === 'listening'}>
               {wish.tapButton}

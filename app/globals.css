@@ -38,12 +38,31 @@ body {
   overscroll-behavior-y: none;
 }
 
+html {
+  scrollbar-color: rgba(232, 187, 114, 0.45) var(--plum);
+  scrollbar-width: thin;
+}
+
+/* The 3D journey has its own golden progress line. A second bar beside it would
+   also shift everything sideways the moment the heart unlocks. */
+html:has(.journey-overlays) {
+  scrollbar-width: none;
+}
+
+html:has(.journey-overlays)::-webkit-scrollbar {
+  display: none;
+}
+
 button {
   font: inherit;
 }
 
 ::selection {
   background: rgba(232, 187, 114, 0.35);
+}
+
+button:disabled {
+  cursor: default;
 }
 
 .sr-only {

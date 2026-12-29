@@ -13,10 +13,29 @@ import {
   MeshPhysicalMaterial,
   Points,
   PointsMaterial,
+  ShaderMaterial,
 } from 'three';
 import { createHeartShape } from '@/lib/geometry/heart';
 import { getGlowTexture } from '@/lib/textures';
 import { experience } from '@/lib/store';
+
+const CORE_SCALE = 0.62;
+
+const coreVertex = /* glsl */ `
+  varying vec2 vPos;
+  void main() { vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+/** An ember rather than a flat red cut-out: warm at the heart, deep rose at the rim. */
+const coreFragment = /* glsl */ `
+  uniform float uGlow;
+  varying vec2 vPos;
+  void main() {
+    float r = length(vPos) / ${CORE_SCALE.toFixed(2)};
+    vec3 col = mix(vec3(1.0, 0.42, 0.34), vec3(0.8, 0.05, 0.13), smoothstep(0.0, 0.55, r));
+    col = mix(col, vec3(0.26, 0.005, 0.04), smoothstep(0.45, 1.1, r));
+    gl_FragColor = vec4(col * uGlow, 1.0);
+  }
+`;
 
 function heartGeometry(scale: number, depth: number, bevel: number): ExtrudeGeometry {
   const g = new ExtrudeGeometry(createHeartShape(scale, 128), {
@@ -52,7 +71,7 @@ export function GlassHeart() {
 
   const res = useMemo(() => {
     const shell = heartGeometry(1.15, 0.55, 0.32);
-    const core = heartGeometry(0.62, 0.3, 0.18);
+    const core = heartGeometry(CORE_SCALE, 0.3, 0.18);
     const glass = new MeshPhysicalMaterial({
       color: '#ffd3d6',
       transmission: 1,
@@ -67,7 +86,9 @@ export function GlassHeart() {
       envMapIntensity: 1.6,
       specularIntensity: 1,
     });
-    const coreMat = new MeshBasicMaterial({ color: new Color('#ff5a78').multiplyScalar(2.2), toneMapped: false });
+    const coreMat = new ShaderMaterial({
+      vertexShader: coreVertex, fragmentShader: coreFragment, uniforms: { uGlow: { value: 2 } }, toneMapped: false,
+    });
     const halo = new MeshBasicMaterial({
       map: getGlowTexture(), color: '#ff7a92', transparent: true, opacity: 0.45,
       depthWrite: false, blending: AdditiveBlending, toneMapped: false,
@@ -92,7 +113,7 @@ export function GlassHeart() {
       root.current.scale.setScalar(1 + beatPulse * m);
     }
     if (inner.current) inner.current.scale.setScalar(1 + beatPulse * 2 * m);
-    res.coreMat.color.set('#ff5a78').multiplyScalar(1.8 + beatPulse * 12);
+    res.coreMat.uniforms.uGlow.value = 2 + beatPulse * 14;
     if (orbit.current) orbit.current.rotation.y += delta * 0.25 * Math.max(0.2, m);
   });
 

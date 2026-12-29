@@ -98,7 +98,8 @@ export function FloatingPhotoFrame({
       blending: AdditiveBlending, depthWrite: false, toneMapped: false,
     });
     const glass = new MeshPhysicalMaterial({
-      color: '#ffffff', roughness: 0.06, transparent: true, opacity: 0.07, clearcoat: 1, depthWrite: false,
+      // Satin rather than mirror glass: a sharp highlight lands on faces as a white dot.
+      color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.07, clearcoat: 0.5, clearcoatRoughness: 0.55, depthWrite: false,
     });
     return { photo, paper, halo, glass };
   }, [texture]);

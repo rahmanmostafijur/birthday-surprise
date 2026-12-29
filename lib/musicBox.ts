@@ -20,6 +20,8 @@ const LOOKAHEAD_SECONDS = 0.35;
 const LOOP_REST_BEATS = 3;
 
 export interface MusicBox {
+  /** Call during a tap or click: lets `play` make sound later, outside that gesture. */
+  unlock: () => void;
   play: () => Promise<void>;
   pause: () => void;
   setVolume: (v: number) => void;
@@ -82,6 +84,9 @@ export function createMusicBox(volume = 0.5): MusicBox {
   }
 
   return {
+    unlock() {
+      void ctx.resume().catch(() => undefined);
+    },
     async play() {
       await ctx.resume();
       if (timer === undefined) {

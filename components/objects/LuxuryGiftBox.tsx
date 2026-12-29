@@ -27,15 +27,24 @@ const RIBBON = 0.17;
 
 const shaftVertex = /* glsl */ `
   varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  varying float vFacing;
+  void main() {
+    vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFacing = abs(dot(normalize(normalMatrix * normal), normalize(mv.xyz)));
+    gl_Position = projectionMatrix * mv;
+  }
 `;
 const shaftFragment = /* glsl */ `
   uniform float uTime;
   uniform float uIntensity;
   varying vec2 vUv;
+  varying float vFacing;
   void main() {
     float rays = 0.55 + 0.45 * sin(vUv.x * 40.0 + uTime * 0.6) * sin(vUv.x * 17.0 - uTime * 0.4);
     float fade = pow(max(0.0, 1.0 - vUv.y), 1.6) * smoothstep(0.0, 0.08, vUv.y);
+    // Thin out toward the silhouette, so the light has no hard outline.
+    fade *= smoothstep(0.0, 0.75, vFacing);
     vec3 col = vec3(1.0, 0.78, 0.45) * rays * fade * uIntensity;
     gl_FragColor = vec4(col, fade * uIntensity * 0.55);
   }

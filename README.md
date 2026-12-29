@@ -41,7 +41,7 @@ The `date` values ("Chapter I" to "Chapter V") are placeholders too. Change them
 
 ### Music
 
-Add your song at `public/audio/our-song.mp3`, or point `music.src` at another file. Music never plays on its own; it starts only when the music button is pressed. Until the file exists, the button plays a soft music-box *Happy Birthday* instead.
+Add your song at `public/audio/our-song.mp3`, or point `music.src` at another file. The song starts by itself when the golden key opens the heart, and the music button pauses it. Until the file exists, a soft music-box *Happy Birthday* plays instead.
 
 ### Countdown and locking
 
