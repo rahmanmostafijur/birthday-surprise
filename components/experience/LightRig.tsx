@@ -26,7 +26,7 @@ interface LightState {
   warmIntensity: number;
 }
 
-const WARM = new Color('#ffb36b');
+const WARM = new Color('#ffc896');
 const SCENE_KEYS = Object.keys(SCENES) as SceneKey[];
 
 function makeState(): LightState {

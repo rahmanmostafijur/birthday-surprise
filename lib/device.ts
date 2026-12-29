@@ -28,6 +28,6 @@ export const isPortraitViewport = (): boolean => window.innerWidth / window.inne
 
 /** Particle / instance budgets per quality tier. */
 export const BUDGET = {
-  high: { particles: 1400, fireflies: 70, petals: 220, bokeh: 46, confetti: 320, stars: 2600 },
-  low: { particles: 520, fireflies: 32, petals: 90, bokeh: 22, confetti: 130, stars: 1200 },
+  high: { particles: 1400, fireflies: 70, petals: 220, bokeh: 18, confetti: 320, stars: 2600 },
+  low: { particles: 520, fireflies: 32, petals: 90, bokeh: 10, confetti: 130, stars: 1200 },
 } as const;

@@ -53,7 +53,8 @@ const skyFragment = /* glsl */ `
     // Soft nebula drifting through the upper sky.
     float n = fbm(d * 2.4 + vec3(uTime * 0.004, 0.0, 0.0));
     col += vec3(0.16, 0.06, 0.2) * smoothstep(0.45, 0.85, n) * smoothstep(-0.05, 0.5, h) * 0.8;
-    gl_FragColor = vec4(col, 1.0);
+    // Deep night: a pale sky washes the contrast out of everything in front of it.
+    gl_FragColor = vec4(col * 0.5, 1.0);
     #include <colorspace_fragment>
   }
 `;

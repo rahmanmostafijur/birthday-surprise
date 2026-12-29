@@ -2,10 +2,13 @@
 
 import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
+import { Sharpen } from './Sharpen';
 import type { Antialias } from '@/lib/renderQuality';
 import { experience } from '@/lib/store';
 
-const BLOOM = { mipmapBlur: true, luminanceThreshold: 0.82, luminanceSmoothing: 0.18, radius: 0.72 } as const;
+const SHARPNESS = 0.14;
+
+const BLOOM = { mipmapBlur: true, luminanceThreshold: 1, luminanceSmoothing: 0.25, radius: 0.5 } as const;
 
 interface EffectsProps {
   antialias: Antialias;
@@ -16,22 +19,24 @@ interface EffectsProps {
  * (flames, keyhole, inner lights) thanks to a high luminance threshold.
  */
 export function Effects({ antialias }: EffectsProps) {
-  const intensity = experience.quality === 'high' ? 0.85 : 0.65;
+  const intensity = experience.quality === 'high' ? 0.4 : 0.32;
   if (antialias === 'msaa') {
     return (
       <EffectComposer key="msaa" multisampling={4}>
         <Bloom {...BLOOM} intensity={intensity} />
-        <Vignette offset={0.28} darkness={0.72} eskil={false} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.25} darkness={0.55} eskil={false} />
+        <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+        <Sharpen strength={SHARPNESS} />
       </EffectComposer>
     );
   }
   return (
     <EffectComposer key="smaa" multisampling={0}>
       <Bloom {...BLOOM} intensity={intensity} />
-      <Vignette offset={0.28} darkness={0.72} eskil={false} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <Vignette offset={0.25} darkness={0.55} eskil={false} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       <SMAA />
+      <Sharpen strength={SHARPNESS} />
     </EffectComposer>
   );
 }

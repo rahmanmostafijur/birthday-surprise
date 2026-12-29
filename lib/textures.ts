@@ -30,10 +30,11 @@ export function getGlowTexture(): Texture {
   return cached('glow', () => {
     const [c, ctx] = canvas(128);
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.18, 'rgba(255,255,255,0.75)');
-    g.addColorStop(0.45, 'rgba(255,255,255,0.18)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
+    // Eases out to nothing: a straight ramp shows its rim as a ring on dark scenes.
+    for (let i = 0; i <= 10; i++) {
+      const d = i / 10;
+      g.addColorStop(d, `rgba(255,255,255,${(Math.pow(1 - d, 3) * (1 - d * d)).toFixed(3)})`);
+    }
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
     const t = new CanvasTexture(c);

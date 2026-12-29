@@ -65,7 +65,7 @@ function coverSquare(texture: Texture): void {
     texture.offset.set(0, (1 - aspect) / 2);
   }
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   texture.needsUpdate = true;
 }
 
@@ -99,7 +99,7 @@ export function FloatingPhotoFrame({
     });
     const glass = new MeshPhysicalMaterial({
       // Satin rather than mirror glass: a sharp highlight lands on faces as a white dot.
-      color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.07, clearcoat: 0.5, clearcoatRoughness: 0.55, depthWrite: false,
+      color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.55, depthWrite: false,
     });
     return { photo, paper, halo, glass };
   }, [texture]);
@@ -120,7 +120,7 @@ export function FloatingPhotoFrame({
       inner.current.scale.setScalar(scale * (1 + focus * 0.05));
     }
     mats.halo.opacity = 0.06 + focus * 0.22;
-    mats.photo.color.setScalar(0.78 + focus * 0.22);
+    mats.photo.color.setScalar(0.7 + focus * 0.3);
   });
 
   return (

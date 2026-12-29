@@ -19,6 +19,7 @@ const vertex = /* glsl */ `
   uniform vec3 uBox;
   uniform float uSize;
   uniform float uPixelRatio;
+  uniform float uMaxSize;
   uniform float uNear;
   uniform float uRise;
   attribute vec3 aSeed;
@@ -43,6 +44,7 @@ const vertex = /* glsl */ `
     vAlpha = twinkle * edgeFade * smoothstep(uNear * 0.4, uNear, -mv.z);
     vColor = color;
     gl_PointSize = uSize * (0.5 + aSeed.z) * uPixelRatio * (220.0 / max(1.0, -mv.z));
+    gl_PointSize = min(gl_PointSize, uMaxSize * uPixelRatio);
   }
 `;
 
@@ -68,11 +70,13 @@ interface WrapParticlesProps {
   near?: number;
   rise?: number;
   sharp?: number;
+  /** Largest a particle may appear, in CSS pixels: up close they would turn into blurry discs. */
+  maxSize?: number;
   /** Offset of the box centre along the camera's view (negative = ahead). */
   ahead?: number;
 }
 
-function WrapParticles({ count, box, size, colors, opacity, near = 1, rise = 0.05, sharp = 1.6, ahead = 0 }: WrapParticlesProps) {
+function WrapParticles({ count, box, size, colors, opacity, near = 1, rise = 0.05, sharp = 1.6, maxSize = 14, ahead = 0 }: WrapParticlesProps) {
   const gl = useThree((s) => s.gl);
 
   const { geometry, material } = useMemo(() => {
@@ -100,6 +104,7 @@ function WrapParticles({ count, box, size, colors, opacity, near = 1, rise = 0.0
         uBox: { value: new Vector3(...box) },
         uSize: { value: size },
         uPixelRatio: { value: 1 },
+        uMaxSize: { value: maxSize },
         uNear: { value: near },
         uRise: { value: rise },
         uOpacity: { value: opacity },
@@ -110,7 +115,7 @@ function WrapParticles({ count, box, size, colors, opacity, near = 1, rise = 0.0
       blending: AdditiveBlending,
     });
     return { geometry, material };
-  }, [count, box, size, colors, opacity, near, rise, sharp]);
+  }, [count, box, size, colors, opacity, near, rise, sharp, maxSize]);
 
   useEffect(() => () => {
     geometry.dispose();
@@ -163,23 +168,25 @@ export function Fireflies() {
       near={2}
       rise={0.08}
       sharp={3}
+      maxSize={22}
     />
   );
 }
 
-/** Big soft out-of-focus lights far in the background. */
+/** A few faint, distant lights: enough for depth without hazing the picture. */
 export function Bokeh() {
   const b = BUDGET[experience.quality];
   return (
     <WrapParticles
       count={b.bokeh}
       box={BOKEH_BOX}
-      size={26}
+      size={14}
       colors={['#e8bb72', '#c99078', '#ff9f7a', '#f4c7cd']}
-      opacity={0.16}
+      opacity={0.1}
       near={22}
       rise={0.01}
       sharp={1.1}
+      maxSize={70}
       ahead={-38}
     />
   );
