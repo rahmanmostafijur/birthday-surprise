@@ -1,0 +1,166 @@
+/* A split-flap clock in plum lacquer with gilt edges, set into the heart. */
+.countdown {
+  display: flex;
+  gap: 8px;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tile {
+  --w: 52px;
+  --h: 58px;
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 7px;
+  perspective: 260px;
+  background: #16060f;
+  box-shadow:
+    0 0 0 1px #8a5426,
+    0 0 0 2px #f0c27e,
+    0 0 0 3px #6d3d1c,
+    0 7px 12px rgba(0, 0, 0, 0.6),
+    0 0 22px rgba(255, 180, 100, 0.22);
+}
+
+/* The slot between the two leaves. */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto;
+  height: 1px;
+  background: rgba(10, 2, 8, 0.9);
+  box-shadow: 0 1px 0 rgba(255, 210, 160, 0.14);
+}
+
+.leaf {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.upper {
+  top: 0;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #4d1c38 0%, #37122a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 205, 190, 0.28);
+}
+
+.lower {
+  bottom: 0;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(180deg, #280c1f 0%, #3a142c 100%);
+}
+
+.digits {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  line-height: calc(var(--h) - 2px);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 35px;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-shadow: 0 1px 1px rgba(20, 2, 10, 0.9), 0 0 12px rgba(255, 190, 110, 0.35);
+}
+
+.upper .digits {
+  top: 0;
+  color: #ffedcb;
+}
+
+.lower .digits {
+  bottom: 0;
+  color: #efc083;
+}
+
+.flap {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.falling {
+  transform-origin: 50% 100%;
+  animation: fall 0.28s cubic-bezier(0.5, 0, 0.9, 0.5) both;
+}
+
+.landing {
+  transform-origin: 50% 0;
+  animation: land 0.32s cubic-bezier(0.1, 0.6, 0.3, 1) 0.28s both;
+}
+
+@keyframes fall {
+  from { transform: rotateX(0); filter: brightness(1); }
+  to { transform: rotateX(-90deg); filter: brightness(0.45); }
+}
+
+@keyframes land {
+  from { transform: rotateX(90deg); filter: brightness(1.5); }
+  to { transform: rotateX(0); filter: brightness(1); }
+}
+
+.label {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: #ffe6cc;
+  text-shadow: 0 1px 4px rgba(20, 4, 10, 0.95);
+}
+
+.srValue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .countdown {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px 14px;
+  }
+
+  .tile {
+    --w: 76px;
+    --h: 70px;
+  }
+
+  .digits {
+    font-size: 46px;
+  }
+
+  .unit {
+    gap: 5px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+}
+
+.still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap,
+  .before {
+    display: none;
+  }
+
+  .still {
+    display: block;
+  }
+}

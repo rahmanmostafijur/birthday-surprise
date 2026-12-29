@@ -68,40 +68,6 @@
   text-align: center;
 }
 
-.countdown {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-  padding: 4px 0;
-}
-
-.unit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 56px;
-  padding: 2px 8px 4px;
-  border-left: 1px solid rgba(232, 187, 114, 0.4);
-}
-
-.unit:first-child {
-  border-left: none;
-}
-
-.digits {
-  font-family: var(--font-serif);
-  font-size: 37px;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.label {
-  margin-top: 3px;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  color: rgba(255, 233, 210, 0.85);
-}
-
 .arrived {
   margin: 0;
   font-family: var(--font-script);
@@ -166,29 +132,6 @@
     line-height: 1.18;
   }
 
-  .countdown {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    row-gap: 4px;
-  }
-
-  .unit {
-    min-width: 92px;
-  }
-
-  .unit:nth-child(3) {
-    border-left: none;
-  }
-
-  .digits {
-    font-size: 47px;
-  }
-
-  .label {
-    margin-top: 0;
-    font-size: 16px;
-  }
-
   .script {
     font-size: 50px;
   }
@@ -220,26 +163,6 @@
   color: rgba(255, 233, 210, 0.85);
 }
 
-.caption {
-  position: fixed;
-  left: 50%;
-  bottom: max(7vh, 52px);
-  transform: translateX(-50%);
-  width: min(560px, 90vw);
-  text-align: center;
-  z-index: 11;
-  pointer-events: none;
-  text-shadow: 0 2px 18px rgba(10, 3, 12, 0.9);
-}
-
-.captionText {
-  margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(21px, 2vw, 28px);
-  color: var(--cream);
-  text-wrap: balance;
-}
-
 /* ───────────── Finale ───────────── */
 .letterWrap {
   position: fixed;
@@ -252,42 +175,8 @@
   pointer-events: none;
 }
 
-.letter {
-  position: relative;
-  padding: clamp(22px, 3.2vw, 38px) clamp(24px, 3.6vw, 46px) clamp(22px, 3vw, 34px);
-  max-height: 58vh;
-  overflow: auto;
-  color: #3d1624;
-  font-family: var(--font-script);
-  font-size: clamp(17px, 1.55vw, 22px);
-  line-height: 1.42;
-  background:
-    radial-gradient(120% 90% at 20% 10%, rgba(255, 255, 255, 0.55), transparent 55%),
-    radial-gradient(90% 80% at 90% 100%, rgba(201, 144, 120, 0.28), transparent 60%),
-    linear-gradient(170deg, #fbf0de 0%, #f3e1c6 60%, #ead2b1 100%);
-  border-radius: 6px 10px 8px 12px;
-  box-shadow:
-    0 30px 60px -20px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(201, 144, 120, 0.25),
-    inset 0 0 40px rgba(160, 100, 60, 0.18),
-    0 0 80px rgba(255, 190, 110, 0.18);
+.letterCard {
   transform-origin: 50% 100%;
-  scrollbar-width: thin;
-}
-
-.letter p {
-  margin: 0 0 0.35em;
-}
-
-.letterSalutation {
-  font-size: 1.25em;
-  margin-bottom: 0.5em !important;
-}
-
-.letterClosing {
-  margin-top: 0.7em !important;
-  text-align: right;
-  font-size: 1.12em;
 }
 
 .endActions {
@@ -364,12 +253,6 @@
   .letterWrap {
     top: 84px;
     width: 90vw;
-  }
-
-  .letter {
-    max-height: 52vh;
-    font-size: 16px;
-    line-height: 1.38;
   }
 
   .endActions {
@@ -689,20 +572,9 @@
     top: 20px;
   }
 
-  .caption {
-    bottom: 32px;
-  }
-
   .letterWrap {
     top: 14px;
     width: min(520px, calc(100vw - 330px));
-  }
-
-  .letter {
-    max-height: calc(100vh - 118px);
-    padding: 14px 26px;
-    font-size: 16px;
-    line-height: 1.32;
   }
 
   .endActions {

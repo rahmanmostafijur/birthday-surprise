@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { birthdayConfig } from '@/config/birthday';
 import { formatBirthdayDate, type Remaining } from '@/lib/countdown';
-import { BEATS, beat, memoryFocus, range, smoothstep } from '@/lib/timeline';
+import { BEATS, beat, range, smoothstep } from '@/lib/timeline';
 import { registerAnchor } from '@/lib/store';
 import { KEY_IDS, hasAllKeys, keyStore } from '@/lib/keys';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
@@ -12,10 +12,6 @@ import { HeartText } from './HeartText';
 import { GiftIcon, HeartIcon } from './Icons';
 import { LoveLetter } from './LoveLetter';
 import styles from './ui.module.css';
-
-/** Trapezoid: fades in over [a, b], holds, fades out over [c, d]. */
-const window4 = (p: number, a: number, b: number, c: number, d: number): number =>
-  smoothstep(Math.min(range(p, a, b), 1 - range(p, c, d)));
 
 interface IntroOverlayProps {
   remaining: Remaining | null;
@@ -66,53 +62,6 @@ export function IntroOverlay({ remaining, isToday, showScrollHint }: IntroOverla
   );
 }
 
-export function StoryOverlay() {
-  const heading = useRef<HTMLDivElement>(null);
-  const caption = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const lastIndex = useRef(0);
-  const { story } = birthdayConfig;
-
-  useProgressFrame((p) => {
-    const [a, b] = BEATS.storyHeading;
-    applyFade(heading.current, window4(p, a - 0.015, a + 0.005, b - 0.01, b));
-    const f = memoryFocus(p);
-    if (f.index >= 0 && f.index !== lastIndex.current) {
-      lastIndex.current = f.index;
-      setIndex(f.index);
-    }
-    applyFade(caption.current, f.index >= 0 ? smoothstep(Math.min(1, f.strength * 1.6)) : 0);
-  });
-
-  const memory = story.memories[index];
-  return (
-    <>
-      <div ref={heading} className={styles.heading}>
-        <h2 className={styles.goldText}>{story.heading}</h2>
-        <p>{story.subheading}</p>
-      </div>
-      <div ref={caption} className={styles.caption} aria-live="polite">
-        {memory && <p className={styles.captionText}>{memory.caption}</p>}
-      </div>
-    </>
-  );
-}
-
-export function ReasonsOverlay() {
-  const heading = useRef<HTMLDivElement>(null);
-  const { reasons } = birthdayConfig;
-  useProgressFrame((p) => {
-    const [a, b] = BEATS.reasonsHeading;
-    applyFade(heading.current, window4(p, a - 0.01, a + 0.01, b + 0.04, b + 0.065));
-  });
-  return (
-    <div ref={heading} className={styles.heading}>
-      <h2 className={styles.goldText}>{reasons.heading}</h2>
-      <p>{reasons.subheading}</p>
-    </div>
-  );
-}
-
 interface FinaleOverlayProps {
   onOpenGift: () => void;
   /** Opens the secret chapter, or explains how to when keys are still missing. */
@@ -129,7 +78,8 @@ export function FinaleOverlay({ onOpenGift, onSecret }: FinaleOverlayProps) {
 
   useProgressFrame((p) => {
     const l = smoothstep(beat(p, BEATS.letter));
-    applyFade(letter.current, l, true);
+    // Paper is solid long before it has settled into place.
+    applyFade(letter.current, Math.min(1, l * 3), true);
     if (letterCard.current) {
       letterCard.current.style.transform =
         `translateY(${((1 - l) * 70).toFixed(1)}px) rotateX(${((1 - l) * 28).toFixed(2)}deg) rotate(${(-1.2 + (1 - l) * 3).toFixed(2)}deg) scale(${(0.9 + l * 0.1).toFixed(3)})`;
@@ -142,7 +92,7 @@ export function FinaleOverlay({ onOpenGift, onSecret }: FinaleOverlayProps) {
   return (
     <>
       <div ref={letter} className={styles.letterWrap}>
-        <div ref={letterCard} className={styles.letter} role="group" tabIndex={0} aria-label="Love letter">
+        <div ref={letterCard} className={styles.letterCard} role="group" aria-label="Love letter">
           <LoveLetter />
         </div>
       </div>

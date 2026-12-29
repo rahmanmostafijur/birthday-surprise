@@ -54,8 +54,9 @@ function preset(key: SceneKey, p: number, t: number, portrait: boolean, out: Lig
     case 'reveal': {
       const z = ORIGINS.reveal[2];
       out.keyPos.set(2.5, 7.5, z + 7); out.keyTarget.set(0, -1, z); out.keyIntensity = 70; out.keyColor.set('#ffe6d2');
-      out.heroPos.set(0, 2.4, z - 0.6); out.heroIntensity = 14; out.heroColor.set('#ffc6a6');
-      out.warm[0].set(0, 0.2, z); out.warm[1].set(-2.4, -1.3, z + 1.4); out.warm[2].set(2.5, -1.3, z + 1.3);
+      out.heroPos.set(0, 2.4, z - 0.6); out.heroIntensity = 9; out.heroColor.set('#ffd0ae');
+      // The cake's own candlelight; it goes with the flames (see cakeLight).
+      out.warm[0].set(0, 1.05, z + 0.55); out.warm[1].set(-2.4, -1.3, z + 1.4); out.warm[2].set(2.5, -1.3, z + 1.3);
       out.warmIntensity = 4 * flicker;
       return;
     }
@@ -73,7 +74,7 @@ function preset(key: SceneKey, p: number, t: number, portrait: boolean, out: Lig
       out.warm[0].copy(c.getPointAt(along)).setY(-1.2);
       out.warm[1].copy(c.getPointAt(Math.min(1, along + 0.08))).setY(-1.2);
       out.warm[2].copy(c.getPointAt(Math.max(0, along - 0.06))).setY(-1.2);
-      out.warmIntensity = 4;
+      out.warmIntensity = 1.4;
       return;
     }
     case 'reasons': {
@@ -143,7 +144,7 @@ export function LightRig({ portrait }: LightRigProps) {
   const hemi = useRef<HemisphereLight>(null);
   const target = useMemo(() => new Object3D(), []);
   const scratch = useMemo(() => ({ blended: makeState(), single: makeState() }), []);
-  const shadowSize = experience.quality === 'high' ? 1024 : 512;
+  const shadowSize = experience.quality === 'high' ? 2048 : 1024;
 
   useFrame((state) => {
     const p = experience.progress;
@@ -180,10 +181,14 @@ export function LightRig({ portrait }: LightRigProps) {
       hero.current.intensity = blended.heroIntensity * inv * lit + experience.glow * 40;
       hero.current.color.copy(blended.heroColor).multiplyScalar(inv);
     }
+    // The room loses the cake's light as each candle goes out.
+    const cakeLight = sceneWeight(p, 'reveal', 0.025) > 0 && !experience.secret.active
+      ? 0.25 + 1.5 * (1 - experience.wish.progress) * (1 - experience.wish.wind * 0.35)
+      : 1;
     warm.current.forEach((l, i) => {
       if (!l) return;
       l.position.copy(blended.warm[i]).multiplyScalar(inv);
-      l.intensity = blended.warmIntensity * inv * lit;
+      l.intensity = blended.warmIntensity * inv * lit * (i === 0 ? cakeLight : 1);
     });
     if (ambient.current) ambient.current.intensity = 0.32 * lit;
     if (hemi.current) hemi.current.intensity = 0.55 * lit;
@@ -191,8 +196,8 @@ export function LightRig({ portrait }: LightRigProps) {
 
   return (
     <>
-      <ambientLight ref={ambient} intensity={0.32} color="#4a2a50" />
-      <hemisphereLight ref={hemi} args={['#33305e', '#3a1020', 0.55]} />
+      <ambientLight ref={ambient} intensity={0.32} color="#3d3558" />
+      <hemisphereLight ref={hemi} args={['#46548c', '#3a1a22', 0.55]} />
       <primitive object={target} />
       <spotLight
         ref={key}

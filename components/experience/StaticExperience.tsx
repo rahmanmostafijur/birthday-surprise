@@ -68,7 +68,7 @@ export function StaticExperience({ locked, onOpenGift }: StaticExperienceProps) 
           ))}
         </ul>
 
-        <div className={`${ui.letter} ${styles.letter}`}>
+        <div className={styles.letter}>
           <LoveLetter />
         </div>
 

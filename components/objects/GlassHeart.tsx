@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { createHeartShape } from '@/lib/geometry/heart';
 import { getGlowTexture } from '@/lib/textures';
+import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { experience } from '@/lib/store';
 
 const CORE_SCALE = 0.62;
@@ -127,7 +128,7 @@ export function GlassHeart() {
         <group ref={inner}>
           <mesh geometry={res.core} material={res.coreMat} />
         </group>
-        <mesh geometry={res.shell} material={res.glass} />
+        <mesh layers={UNMIRRORED_LAYER} geometry={res.shell} material={res.glass} />
       </group>
     </group>
   );

@@ -96,6 +96,7 @@ export const birthdayConfig: BirthdayConfig = {
       'Your endless support.',
       'You make ordinary days special.',
     ],
+    pickHint: 'Pick up a note to read it',
   },
 
   letter: {
@@ -134,10 +135,10 @@ export const birthdayConfig: BirthdayConfig = {
 
   keys: {
     foundMessage: 'You found a golden key!',
-    allFoundMessage: 'All keys found! Something is opening...',
+    allFoundMessage: 'All keys found! Look up...',
     guide: {
       title: 'Find 5 keys to open a secret chapter',
-      intro: 'A little golden key is hidden in every chapter. Tap each one to collect it. When you have all five, a secret chapter made just for you opens by itself.',
+      intro: 'A little golden key is hidden in every chapter. Tap each one to collect it. When you have all five, look up: the stars will lead you to a secret chapter made just for you.',
       places: {
         intro: { name: 'The heart', hint: 'The key that opened it' },
         reveal: { name: 'Birthday cake', hint: 'On the right side of the cake' },
@@ -153,6 +154,17 @@ export const birthdayConfig: BirthdayConfig = {
     },
     enterSecretLabel: 'Open the secret chapter',
     countLabel: 'keys',
+  },
+
+  // Opens once all five keys are found. Each star shows one memory from `story`.
+  constellation: {
+    heading: 'Five chapters. One heart.',
+    hint: 'Touch a star to open its memory, then the heart itself',
+    message: 'I love you more than words can say.',
+    signoff: 'Forever yours.',
+    centreLabel: 'Open the heart of the constellation',
+    closeMemoryLabel: 'Close this memory',
+    openLabel: 'See our stars',
   },
 
   gate: {

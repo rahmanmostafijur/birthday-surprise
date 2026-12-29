@@ -12,7 +12,7 @@ import {
   Object3D,
   ShaderMaterial,
 } from 'three';
-import { GoldenKeyModel, createKeyMaterial } from '@/components/objects/GoldenKey';
+import { GoldenKeyModel, KEY_GEMS, createKeyMaterial } from '@/components/objects/GoldenKey';
 import { HeartDoor, KEYHOLE } from '@/components/objects/HeartDoor';
 import { GrandPortrait } from '@/components/objects/GrandPortrait';
 import { CandleGroup, type CandleSpec } from '@/components/objects/Candle';
@@ -118,7 +118,7 @@ function KeyMerge() {
     <group>
       {KEY_IDS.map((id, i) => (
         <group key={id} ref={(el) => { small.current[i] = el; }} visible={false}>
-          <GoldenKeyModel material={res.small[i]} />
+          <GoldenKeyModel material={res.small[i]} gem={KEY_GEMS[id]} />
         </group>
       ))}
       <group ref={big} visible={false}>
@@ -139,7 +139,7 @@ const ARCH_ROSES = 44;
 function RoseHeartArch({ position }: { position: [number, number, number] }) {
   const red = useRef<InstancedMesh>(null);
   const pink = useRef<InstancedMesh>(null);
-  const geometry = useMemo(() => createRoseGeometry(15), []);
+  const geometry = useMemo(() => createRoseGeometry(experience.quality), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useLayoutEffect(() => {

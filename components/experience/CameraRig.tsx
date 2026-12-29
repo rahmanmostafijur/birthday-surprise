@@ -5,7 +5,12 @@ import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import { getWorld, progressToCurveParam } from '@/lib/world';
 import { getSecretCameraKeys } from '@/lib/secretWorld';
+import { CONSTELLATION_CAMERA, CONSTELLATION_DISTANCE, CONSTELLATION_PITCH } from '@/lib/constellation';
 import { experience } from '@/lib/store';
+
+/** Straight ahead and a little up, into the night sky. */
+const CONSTELLATION_GAZE = new Vector3(0, Math.sin(CONSTELLATION_PITCH), -Math.cos(CONSTELLATION_PITCH))
+  .multiplyScalar(CONSTELLATION_DISTANCE);
 
 interface CameraRigProps {
   portrait: boolean;
@@ -36,6 +41,9 @@ export function CameraRig({ portrait }: CameraRigProps) {
       const s = progressToCurveParam(secretKeys, experience.secret.cam);
       curves.secretPos.getPoint(s, pos);
       curves.secretLook.getPoint(s, look);
+    } else if (experience.constellation.active) {
+      pos.set(...CONSTELLATION_CAMERA);
+      look.copy(pos).add(CONSTELLATION_GAZE);
     } else {
       const u = progressToCurveParam(world.cameraKeys, experience.progress);
       curves.pos.getPoint(u, pos);

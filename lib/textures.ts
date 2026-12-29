@@ -7,7 +7,7 @@ import { heartPoint } from './geometry/heart';
 
 const cache = new Map<string, Texture>();
 
-function cached(key: string, build: () => Texture): Texture {
+export function cached(key: string, build: () => Texture): Texture {
   let t = cache.get(key);
   if (!t) {
     t = build();
@@ -16,7 +16,7 @@ function cached(key: string, build: () => Texture): Texture {
   return t;
 }
 
-function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -93,7 +93,7 @@ function strokeHeart(ctx: CanvasRenderingContext2D, size: number, scale: number)
   ctx.closePath();
 }
 
-function drawCurl(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number, flip: number): void {
+export function drawCurl(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number, flip: number): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);

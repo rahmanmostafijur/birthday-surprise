@@ -42,3 +42,17 @@ describe('progressToCurveParam', () => {
     expect(progressToCurveParam(keys, 2)).toBe(1);
   });
 });
+
+describe('storybook pages', () => {
+  test('wide screens leave the page beside each photo free; tall screens centre it', () => {
+    const lookOffset = (portrait: boolean): number[] => {
+      const world = buildWorld(portrait);
+      return world.memories.map((m, i) => {
+        const key = world.cameraKeys.find((k) => k.p > BEATS.memoryFocus[i]);
+        return key ? Math.hypot(key.look[0] - m.position.x, key.look[2] - m.position.z) : NaN;
+      });
+    };
+    lookOffset(false).forEach((d) => expect(d).toBeGreaterThan(1));
+    lookOffset(true).forEach((d) => expect(d).toBeCloseTo(0));
+  });
+});

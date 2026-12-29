@@ -163,13 +163,22 @@
   font-size: clamp(32px, 3.7vw, 54px);
   line-height: 1.15;
   text-wrap: balance;
-  /* A filter (not a ::before halo) because goldText clips this element's own
-     background to the glyphs, and a pseudo-element would paint over them. */
-  filter: drop-shadow(0 1px 2px rgba(10, 3, 12, 0.95)) drop-shadow(0 2px 10px rgba(10, 3, 12, 0.9))
-    drop-shadow(0 0 26px rgba(10, 3, 12, 0.75));
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
+}
+
+/* The same dusk as the prompt: the words cross pale marble and bright roses. */
+.wishSuccess::before {
+  content: '';
+  position: absolute;
+  inset: -52px -40px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(18, 6, 18, 0.9), rgba(18, 6, 18, 0.72) 60%, transparent);
+}
+
+.wishSuccess span {
+  filter: drop-shadow(0 1px 2px rgba(10, 3, 12, 0.95)) drop-shadow(0 2px 10px rgba(10, 3, 12, 0.9));
 }
 
 /* ───────────── Golden keys ───────────── */
@@ -401,146 +410,6 @@
   color: #8e1f3a;
   text-shadow: 0 0 14px rgba(255, 190, 110, 0.75);
   transition: color 0.5s ease, text-shadow 0.5s ease;
-}
-
-/* ───────────── Sealed letter ───────────── */
-.envelope {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0 4px;
-  text-align: center;
-  overflow: hidden;
-}
-
-.envelopeLabel {
-  margin: 0;
-  font-family: var(--font-script);
-  font-size: 1.7em;
-  line-height: 1.1;
-  color: #7d2438;
-}
-
-.crease {
-  display: block;
-  width: 86%;
-  height: 1px;
-  margin: 2px 0 -6px;
-  background: linear-gradient(90deg, transparent, rgba(150, 95, 60, 0.45), transparent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.waxSeal {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  /* On the whole seal: a shadow on the clipped halves is cut off square. */
-  filter: drop-shadow(0 4px 5px rgba(60, 0, 10, 0.4));
-  transition: transform 0.35s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.waxSeal::before {
-  content: '';
-  position: absolute;
-  inset: -18px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 200, 120, 0.55) 0%, rgba(255, 170, 90, 0.18) 45%, transparent 70%);
-  opacity: 0.35;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-  animation: sealInvite 3.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Glows as the pointer approaches the letter, or when focused. */
-.envelope:hover .waxSeal::before,
-.waxSeal:focus-visible::before {
-  opacity: 1;
-  transform: scale(1.12);
-}
-
-.envelope:hover .waxSeal,
-.waxSeal:focus-visible {
-  transform: scale(1.05) rotate(-3deg);
-}
-
-@keyframes sealInvite {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.65; }
-}
-
-.sealHalf {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 35% 30%, #e0475d, #9a1228 52%, #5c0716 100%);
-  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 150, 160, 0.4);
-}
-
-/* Each half is a jagged piece of one round seal, so they can break apart. */
-.sealHalfL {
-  border-radius: 50% 0 0 50%;
-  clip-path: polygon(0 0, 54% 0, 47% 22%, 56% 41%, 46% 60%, 55% 79%, 49% 100%, 0 100%);
-}
-
-.sealHalfR {
-  border-radius: 0 50% 50% 0;
-  clip-path: polygon(54% 0, 100% 0, 100% 100%, 49% 100%, 55% 79%, 46% 60%, 56% 41%, 47% 22%);
-}
-
-.sealHalf::after {
-  content: '♥';
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  color: #ffd08a;
-  text-shadow: 0 1px 0 rgba(60, 0, 10, 0.6), 0 0 10px rgba(255, 200, 120, 0.4);
-}
-
-.sealCrack {
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0%, rgba(255, 200, 120, 0.7) 40%, transparent 70%);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.sealHint {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: max(0.72em, 14px);
-  letter-spacing: 0.02em;
-  color: #7f3f31;
-}
-
-.letterBody {
-  overflow: hidden;
-  transform-origin: 50% 0;
-}
-
-/* Focus is moved here programmatically when the seal breaks; no ring needed. */
-.letterBody:focus {
-  outline: none;
-}
-
-.letterLine {
-  clip-path: inset(0 100% 0 0);
-}
-
-.letterControls {
-  opacity: 0;
-  visibility: hidden;
 }
 
 /* ───────────── Secret chapter ───────────── */
@@ -908,7 +777,6 @@
   .keyIndicatorAll,
   .keyToastSpark,
   .wishMeter,
-  .waxSeal::before,
   .voicePlaying::after {
     animation: none;
   }

@@ -6,6 +6,7 @@ import { MeshReflectorMaterial } from '@react-three/drei';
 import { InstancedMesh, LatheGeometry, Mesh, Object3D, Vector2, Vector3 } from 'three';
 import { experience } from '@/lib/store';
 import { getFloorFadeTexture } from '@/lib/textures';
+import { getFloorMarbleTexture, getRippleTexture } from '@/lib/surfaceTextures';
 import { materials } from '@/components/objects/materials';
 
 interface FloorProps {
@@ -13,7 +14,15 @@ interface FloorProps {
   size?: number;
   /** Dissolve the far edge into the sky (off for floors enclosed by walls). */
   fadeEdge?: boolean;
+  /** Polished slabs, or a lake at night that stays under the camera. */
+  surface?: 'marble' | 'water';
 }
+
+/** Width of one marble slab, in world units. */
+const SLAB = 3.2;
+const RIPPLE = 0.028;
+/** High, so lamps that are not themselves in view leave no bright spot on the lake. */
+const WATER_ROUGHNESS = 0.8;
 
 /**
  * A dissolving floor skips the depth buffer, or its invisible edge would slice
@@ -61,9 +70,18 @@ function pickMirrorOwner(camera: Vector3): Mesh | null {
  * The mirror re-renders the whole scene every frame even when its chapter is
  * hidden, so it is mounted only while it is the nearest floor on screen.
  */
-export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true }: FloorProps) {
+export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true, surface = 'marble' }: FloorProps) {
   const alphaMap = fadeEdge ? getFloorFadeTexture() : null;
   const high = experience.quality === 'high';
+  const water = surface === 'water';
+  // Each floor repeats the shared slab texture to its own size.
+  const slabs = useMemo(() => {
+    if (water) return null;
+    const t = getFloorMarbleTexture().clone();
+    t.repeat.set(size / SLAB, size / SLAB);
+    return t;
+  }, [water, size]);
+  useEffect(() => () => slabs?.dispose(), [slabs]);
   const mesh = useRef<Mesh>(null);
   const mirroredRef = useRef(high);
   const [mirrored, setMirrored] = useState(high);
@@ -79,7 +97,12 @@ export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true }: Floo
 
   useFrame(({ camera }) => {
     const self = mesh.current;
-    if (!high || !self) return;
+    if (!self) return;
+    if (water) {
+      self.position.x = camera.position.x;
+      self.position.z = camera.position.z;
+    }
+    if (!high) return;
     if (isShown(self.parent)) shownFloors.add(self);
     else shownFloors.delete(self);
     mirrorOwner = pickMirrorOwner(camera.position);
@@ -94,23 +117,35 @@ export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true }: Floo
       <planeGeometry args={[size, size]} />
       {mirrored ? (
         <MeshReflectorMaterial
-          blur={[320, 90]}
+          key={surface}
+          blur={water ? [120, 60] : [280, 80]}
           resolution={512}
-          mixBlur={1}
-          mixStrength={1.6}
-          roughness={0.75}
+          mixBlur={water ? 0.28 : 0.9}
+          mixStrength={water ? 2.6 : 2.2}
+          roughness={water ? WATER_ROUGHNESS : 0.6}
           depthScale={0.9}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.3}
-          color="#1a0f1d"
-          metalness={0.55}
-          mirror={0.55}
+          color={water ? '#0b0d1c' : '#8f86a0'}
+          map={slabs}
+          metalness={water ? 0.7 : 0.5}
+          mirror={water ? 0.75 : 0.55}
+          distortion={water ? RIPPLE : 0}
+          distortionMap={water ? getRippleTexture() : undefined}
           transparent={fadeEdge}
           depthWrite={!fadeEdge}
           alphaMap={alphaMap}
         />
       ) : (
-        <meshStandardMaterial color="#1c1020" roughness={0.52} metalness={0.4} transparent={fadeEdge} depthWrite={!fadeEdge} alphaMap={alphaMap} />
+        <meshStandardMaterial
+          color={water ? '#0d1022' : '#9a90aa'}
+          map={slabs}
+          roughness={water ? WATER_ROUGHNESS : 0.4}
+          metalness={water ? 0.6 : 0.35}
+          transparent={fadeEdge}
+          depthWrite={!fadeEdge}
+          alphaMap={alphaMap}
+        />
       )}
     </mesh>
   );
@@ -119,7 +154,7 @@ export function Floor({ position = [0, 0, 0], size = 90, fadeEdge = true }: Floo
 function columnProfile(): Vector2[] {
   const pts: [number, number][] = [
     [0, 0], [0.62, 0], [0.62, 0.18], [0.52, 0.24], [0.5, 0.36], [0.42, 0.42],
-    [0.38, 0.5], [0.36, 5.3], [0.42, 5.4], [0.5, 5.55], [0.6, 5.7], [0.66, 5.82], [0.66, 5.95], [0, 5.95],
+    [0.4, 0.5], [0.385, 2.6], [0.35, 5.3], [0.36, 5.38], [0.42, 5.42], [0.42, 5.48], [0.5, 5.58], [0.6, 5.7], [0.66, 5.82], [0.66, 5.95], [0, 5.95],
   ];
   return pts.map(([x, y]) => new Vector2(x, y));
 }
@@ -137,9 +172,31 @@ interface ColumnProps {
   scale?: number;
 }
 
+const FLUTES = 18;
+const FLUTE_DEPTH = 0.075;
+/** Shaft of the column, between base and capital. */
+const SHAFT_Y = [0.45, 5.35] as const;
+
+/** Turned column with shallow flutes cut down its shaft. */
+function buildColumn(): LatheGeometry {
+  const g = new LatheGeometry(columnProfile(), FLUTES * 6);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < SHAFT_Y[0] || y > SHAFT_Y[1]) continue;
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const cut = 1 - FLUTE_DEPTH * Math.abs(Math.sin(Math.atan2(z, x) * FLUTES * 0.5)) ** 0.6;
+    pos.setX(i, x * cut);
+    pos.setZ(i, z * cut);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Classical marble column. */
 export function Column({ position, scale = 1 }: ColumnProps) {
-  const geometry = useMemo(() => new LatheGeometry(columnProfile(), 40), []);
+  const geometry = useMemo(buildColumn, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return <mesh geometry={geometry} material={materials.marble()} position={position} scale={scale} castShadow receiveShadow />;
 }

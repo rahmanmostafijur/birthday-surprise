@@ -9,7 +9,9 @@ import { experience } from '@/lib/store';
 import { ScrollController } from './ScrollController';
 import { SceneBoundary } from './SceneBoundary';
 import { StaticExperience } from './StaticExperience';
-import { IntroOverlay, StoryOverlay, ReasonsOverlay, FinaleOverlay } from '@/components/ui/Overlays';
+import { IntroOverlay, FinaleOverlay } from '@/components/ui/Overlays';
+import { StoryOverlay } from '@/components/ui/StoryOverlay';
+import { ReasonsOverlay } from '@/components/ui/ReasonsOverlay';
 import { useCountdown } from '@/components/ui/Countdown';
 import { MusicButton } from '@/components/ui/MusicButton';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
@@ -19,6 +21,7 @@ import { Loader } from '@/components/ui/Loader';
 import { DimVeil, WishController } from '@/components/ui/WishController';
 import { KeyHunt } from '@/components/ui/KeyHunt';
 import { KeyGuide } from '@/components/ui/KeyGuide';
+import { ConstellationChapter } from '@/components/ui/ConstellationChapter';
 import { SecretChapter } from '@/components/ui/SecretChapter';
 import { hasAllKeys, keyStore } from '@/lib/keys';
 import { gateStore } from '@/lib/gate';
@@ -29,6 +32,8 @@ const Canvas3D = memo(ExperienceCanvas);
 
 /** Which version of the key guide is showing: `end` also offers to skip the hunt. */
 type Guide = 'closed' | 'hunt' | 'end';
+/** Where she is when she has left the five chapters. */
+type Away = 'none' | 'constellation' | 'secret';
 type Mode = 'pending' | 'webgl' | 'static';
 
 const LOCK_CHECK_MS = 15_000;
@@ -107,12 +112,17 @@ export default function BirthdayExperience() {
   const onReady = useCallback(() => setReady(true), []);
   const openGift = useCallback(() => setGiftOpen(true), []);
   const closeGift = useCallback(() => setGiftOpen(false), []);
-  const [secretOpen, setSecretOpen] = useState(false);
+  const [away, setAway] = useState<Away>('none');
   const openSecret = useCallback(() => {
-    if (hasAllKeys(keyStore.get())) setSecretOpen(true);
+    if (hasAllKeys(keyStore.get())) setAway('secret');
   }, []);
-  const skipToSecret = useCallback(() => setSecretOpen(true), []);
-  const closeSecret = useCallback(() => setSecretOpen(false), []);
+  // May arrive on a timer, so it never replaces something she has opened meanwhile.
+  const openConstellation = useCallback(() => {
+    if (giftOpen || !hasAllKeys(keyStore.get())) return;
+    setAway((now) => (now === 'none' ? 'constellation' : now));
+  }, [giftOpen]);
+  const skipToSecret = useCallback(() => setAway('secret'), []);
+  const comeBack = useCallback(() => setAway('none'), []);
 
   if (mode === 'static') {
     return (
@@ -135,19 +145,20 @@ export default function BirthdayExperience() {
         </SceneBoundary>
       )}
       <FlashOverlay />
-      <div className={`journey-overlays ${secretOpen ? 'journey-overlays-hidden' : ''}`} inert={secretOpen || giftOpen}>
+      <div className={`journey-overlays ${away !== 'none' ? 'journey-overlays-hidden' : ''}`} inert={away !== 'none' || giftOpen}>
         <IntroLayer gateOpen={gateOpen} />
         {ready && !locked && <LockGate />}
         <StoryOverlay />
         <ReasonsOverlay />
         <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
         <WishController />
-        <KeyHunt onUnlock={openSecret} onOpenGuide={openGuide} />
+        <KeyHunt onComplete={openConstellation} onOpenSecret={openSecret} onOpenGuide={openGuide} />
         <KeyGuide open={guide !== 'closed'} onClose={closeGuide} onSkip={guide === 'end' ? skipToSecret : undefined} />
         <ScrollProgress />
       </div>
       <DimVeil />
-      <SecretChapter open={secretOpen} onClosed={closeSecret} />
+      {away === 'constellation' && <ConstellationChapter onClosed={comeBack} onContinue={openSecret} />}
+      <SecretChapter open={away === 'secret'} onClosed={comeBack} />
       <div inert={giftOpen}>
         <MusicButton />
       </div>

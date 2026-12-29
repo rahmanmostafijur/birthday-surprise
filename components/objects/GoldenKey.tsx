@@ -1,24 +1,29 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Billboard } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
-  CylinderGeometry,
   ExtrudeGeometry,
   Group,
+  InstancedMesh,
+  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  Object3D,
   Points,
   PointsMaterial,
-  SphereGeometry,
-  BoxGeometry,
+  Shape,
+  TorusGeometry,
+  Vector2,
 } from 'three';
 import { createHeartShape } from '@/lib/geometry/heart';
+import { getGlintTexture } from '@/lib/ornaments';
 import { getGlowTexture } from '@/lib/textures';
 import { keyStore, type KeyId } from '@/lib/keys';
 import { keyAnchors } from '@/lib/keyRegistry';
@@ -29,32 +34,65 @@ import { materials } from './materials';
 
 interface KeyGeometry {
   bow: ExtrudeGeometry;
-  collar: CylinderGeometry;
-  shaft: CylinderGeometry;
-  tooth: BoxGeometry;
-  tip: SphereGeometry;
+  filigree: TorusGeometry;
+  gem: ExtrudeGeometry;
+  shaft: LatheGeometry;
+  teeth: ExtrudeGeometry;
 }
 
 let shared: KeyGeometry | null = null;
 
+/** Turned shaft: collar, rings and a slender stem, from the bow down to the tip. */
+function shaftProfile(): Vector2[] {
+  const pts: [number, number][] = [
+    [0, -0.71], [0.03, -0.69], [0.04, -0.66], [0.026, -0.63], [0.026, -0.4], [0.042, -0.38], [0.042, -0.36],
+    [0.026, -0.34], [0.024, -0.12], [0.046, -0.09], [0.058, -0.06], [0.046, -0.03], [0.03, -0.01], [0.03, 0.02],
+    [0.064, 0.05], [0.064, 0.08], [0.03, 0.11], [0, 0.12],
+  ];
+  return pts.map(([x, y]) => new Vector2(x, y));
+}
+
+/** The bit: two notched teeth that suit an old lock. */
+function teethShape(): Shape {
+  const s = new Shape();
+  const outline: [number, number][] = [
+    [0, -0.42], [0.13, -0.42], [0.13, -0.47], [0.09, -0.47], [0.09, -0.51], [0.17, -0.51],
+    [0.17, -0.57], [0.11, -0.57], [0.11, -0.6], [0.15, -0.6], [0.15, -0.65], [0, -0.65],
+  ];
+  outline.forEach(([x, y], i) => (i === 0 ? s.moveTo(x, y) : s.lineTo(x, y)));
+  s.closePath();
+  return s;
+}
+
 function getKeyGeometry(): KeyGeometry {
   if (shared) return shared;
   const outer = createHeartShape(0.3, 72);
-  outer.holes.push(createHeartShape(0.17, 72));
+  outer.holes.push(createHeartShape(0.205, 72));
   const bow = new ExtrudeGeometry(outer, {
     depth: 0.05, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.02, bevelSegments: 4, curveSegments: 24,
   });
   bow.translate(0, 0.34, -0.025);
   bow.computeVertexNormals();
-  shared = {
-    bow,
-    collar: new CylinderGeometry(0.052, 0.052, 0.07, 24),
-    shaft: new CylinderGeometry(0.03, 0.03, 0.72, 16),
-    tooth: new BoxGeometry(1, 1, 1),
-    tip: new SphereGeometry(0.036, 16, 12),
-  };
+  const gem = new ExtrudeGeometry(createHeartShape(0.075, 28), {
+    depth: 0.012, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.028, bevelSegments: 2, curveSegments: 10,
+  });
+  gem.translate(0, 0.35, -0.006);
+  const teeth = new ExtrudeGeometry(teethShape(), {
+    depth: 0.026, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2,
+  });
+  teeth.translate(0, 0, -0.013);
+  shared = { bow, filigree: new TorusGeometry(0.044, 0.011, 8, 24), gem, shaft: new LatheGeometry(shaftProfile(), 24), teeth };
   return shared;
 }
+
+/** Each key carries its own stone, so no two finds are alike. */
+export const KEY_GEMS: Readonly<Record<KeyId, string>> = {
+  intro: '#c4122f',
+  reveal: '#ffb25e',
+  story: '#f39ab0',
+  reasons: '#8e1f4a',
+  finale: '#fff0df',
+};
 
 /** Creates a polished gold material for one key (its glow is animated). */
 export function createKeyMaterial(): MeshPhysicalMaterial {
@@ -65,22 +103,39 @@ export function createKeyMaterial(): MeshPhysicalMaterial {
   return m;
 }
 
+const gemMaterials = new Map<string, MeshPhysicalMaterial>();
+
+function getGemMaterial(color: string): MeshPhysicalMaterial {
+  let m = gemMaterials.get(color);
+  if (!m) {
+    m = new MeshPhysicalMaterial({
+      color, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03,
+      emissive: new Color(color), emissiveIntensity: 0.45, envMapIntensity: 2.2, flatShading: true,
+    });
+    gemMaterials.set(color, m);
+  }
+  return m;
+}
+
+/** Small rings that hold the stone inside the bow. */
+const FILIGREE: [number, number][] = [[-0.118, 0.4], [0.118, 0.4], [0, 0.215]];
+
 interface GoldenKeyModelProps {
   material: MeshPhysicalMaterial;
+  gem?: string;
   children?: ReactNode;
 }
 
 /** The key mesh itself, with the bow's centre near y = 0.34. */
-export function GoldenKeyModel({ material, children }: GoldenKeyModelProps) {
+export function GoldenKeyModel({ material, gem = KEY_GEMS.intro, children }: GoldenKeyModelProps) {
   const g = getKeyGeometry();
   return (
     <group>
       <mesh geometry={g.bow} material={material} castShadow />
-      <mesh geometry={g.collar} material={material} position={[0, 0.06, 0]} />
-      <mesh geometry={g.shaft} material={material} position={[0, -0.31, 0]} castShadow />
-      <mesh geometry={g.tooth} material={material} position={[0.075, -0.6, 0]} scale={[0.15, 0.06, 0.04]} />
-      <mesh geometry={g.tooth} material={material} position={[0.055, -0.48, 0]} scale={[0.11, 0.05, 0.04]} />
-      <mesh geometry={g.tip} material={material} position={[0, -0.67, 0]} />
+      {FILIGREE.map(([x, y]) => <mesh key={`${x}`} geometry={g.filigree} material={material} position={[x, y, 0]} />)}
+      <mesh geometry={g.gem} material={getGemMaterial(gem)} />
+      <mesh geometry={g.shaft} material={material} castShadow />
+      <mesh geometry={g.teeth} material={material} castShadow />
       {children}
     </group>
   );
@@ -110,6 +165,22 @@ export function useCollectedKeys(): readonly KeyId[] {
 }
 
 const COLLECT_SECONDS = 1.6;
+/** Tiny lights that circle an undiscovered key. */
+const MOTES = 5;
+const scratch = new Object3D();
+
+function orbitMotes(mesh: InstancedMesh | null, t: number, hover: number): void {
+  if (!mesh) return;
+  for (let i = 0; i < MOTES; i++) {
+    const a = t * (0.9 + i * 0.07) + (i / MOTES) * Math.PI * 2;
+    const r = 0.52 - hover * 0.1;
+    scratch.position.set(Math.cos(a) * r, -0.05 + Math.sin(a * 1.3 + i) * 0.42, Math.sin(a) * r);
+    scratch.scale.setScalar(0.6 + 0.6 * Math.sin(t * 2 + i * 2) ** 2 + hover * 0.6);
+    scratch.updateMatrix();
+    mesh.setMatrixAt(i, scratch.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
 
 interface HiddenKeyProps {
   id: KeyId;
@@ -129,6 +200,8 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
   const glint = useRef<Mesh>(null);
+  const aura = useRef<Mesh>(null);
+  const halo = useRef<InstancedMesh>(null);
   const sparks = useRef<Points>(null);
   const collectedAt = useRef<number | null>(null);
   const phase = useMemo(() => Math.random() * 10, []);
@@ -136,19 +209,24 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
   const res = useMemo(() => {
     const material = createKeyMaterial();
     const glintMat = new MeshBasicMaterial({
-      map: getGlowTexture(), color: '#ffd8a0', transparent: true, opacity: 0,
+      map: getGlintTexture(), color: '#ffe2b4', transparent: true, opacity: 0,
+      depthWrite: false, blending: AdditiveBlending, toneMapped: false,
+    });
+    const auraMat = new MeshBasicMaterial({
+      map: getGlowTexture(), color: '#e08a3a', transparent: true, opacity: 0,
       depthWrite: false, blending: AdditiveBlending, toneMapped: false,
     });
     const sparkMat = new PointsMaterial({
-      size: 0.06, map: getGlowTexture(), color: '#ffd08a', transparent: true, opacity: 0,
+      size: 0.075, map: getGlintTexture(), color: '#ffd08a', transparent: true, opacity: 0,
       depthWrite: false, blending: AdditiveBlending, toneMapped: false,
     });
-    return { material, glintMat, sparkMat, ...buildSparks() };
+    return { material, glintMat, auraMat, sparkMat, ...buildSparks() };
   }, []);
 
   useEffect(() => () => {
     res.material.dispose();
     res.glintMat.dispose();
+    res.auraMat.dispose();
     res.sparkMat.dispose();
     res.geometry.dispose();
   }, [res]);
@@ -178,9 +256,16 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
       // A brief glint every few seconds catches the eye without shouting.
       const cycle = (t + phase) % 4.5;
       const shine = cycle < 0.6 ? Math.sin((cycle / 0.6) * Math.PI) : 0;
-      res.material.emissiveIntensity = 0.25 + shine * 1.2 + hover * 1.4;
-      res.glintMat.opacity = shine * 0.7 + hover * 0.6;
-      glint.current?.scale.setScalar(0.9 + shine * 0.5 + hover * 0.4);
+      const breath = 0.5 + 0.5 * Math.sin(t * 1.6 + phase);
+      res.material.emissiveIntensity = 0.3 + breath * 0.15 + shine * 1.1 + hover * 1.1;
+      res.glintMat.opacity = shine + hover * 0.55;
+      res.auraMat.opacity = 0.32 + breath * 0.14 + shine * 0.2 + hover * 0.35;
+      if (glint.current) {
+        glint.current.scale.setScalar(0.7 + shine * 1.1 + hover * 0.5);
+        glint.current.rotation.z = shine * 0.5;
+      }
+      aura.current?.scale.setScalar(1.9 + breath * 0.2 + hover * 0.7);
+      orbitMotes(halo.current, t * m + phase, hover);
       b.scale.setScalar(1 + hover * 0.15);
       return;
     }
@@ -192,7 +277,10 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
     b.scale.setScalar((1 + Math.sin(a * Math.PI) * 0.5) * (1 - Math.pow(a, 4)));
     res.material.emissiveIntensity = 1.5 + Math.sin(a * Math.PI) * 2.5;
     res.glintMat.opacity = Math.sin(a * Math.PI) * 1.1;
-    glint.current?.scale.setScalar(1 + a * 3);
+    res.auraMat.opacity = Math.sin(a * Math.PI) * 0.9;
+    glint.current?.scale.setScalar(1 + a * 4);
+    aura.current?.scale.setScalar(1.9 + a * 4);
+    if (halo.current) halo.current.visible = false;
 
     const pts = sparks.current;
     if (pts) {
@@ -213,11 +301,19 @@ export function HiddenKey({ id, position, rotation = [0, 0, 0], scale = 0.3 }: H
   return (
     <group ref={root} position={position} rotation={rotation} scale={scale}>
       <group ref={body}>
-        <mesh ref={glint} material={res.glintMat} position={[0, 0.3, 0.06]}>
-          <planeGeometry args={[1.1, 1.1]} />
-        </mesh>
-        <GoldenKeyModel material={res.material} />
+        <Billboard position={[0, 0.2, 0]}>
+          <mesh ref={aura} material={res.auraMat} position={[0, 0, -0.12]}>
+            <planeGeometry args={[1, 1]} />
+          </mesh>
+          <mesh ref={glint} material={res.glintMat} position={[0.1, 0.26, 0.14]}>
+            <planeGeometry args={[1, 1]} />
+          </mesh>
+        </Billboard>
+        <GoldenKeyModel material={res.material} gem={KEY_GEMS[id]} />
       </group>
+      <instancedMesh ref={halo} args={[undefined, materials.mote(), MOTES]} frustumCulled={false}>
+        <sphereGeometry args={[0.018, 8, 6]} />
+      </instancedMesh>
       <points ref={sparks} geometry={res.geometry} material={res.sparkMat} visible={false} frustumCulled={false} />
     </group>
   );

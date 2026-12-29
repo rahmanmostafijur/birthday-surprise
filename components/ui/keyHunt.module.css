@@ -1,0 +1,64 @@
+/* The key that flies from its hiding place to the row in the corner. */
+.flyer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 21;
+  visibility: hidden;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(255, 190, 100, 0.95));
+}
+
+.flyer svg {
+  display: block;
+}
+
+/* Once every key is found: the way back to the secret chapter and to the stars. */
+.found {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.found .secret {
+  position: static;
+  min-height: 44px;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  justify-content: center;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(16, 14, 36, 0.62);
+  color: var(--amber);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.stars:hover {
+  border-color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .found .row,
+  .stars span {
+    display: none;
+  }
+
+  .stars {
+    padding: 0;
+  }
+}

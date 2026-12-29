@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { BreathDetector } from '@/lib/breath';
 import { range, smoothstep } from '@/lib/timeline';
-import { experience } from '@/lib/store';
+import { experience, isAway } from '@/lib/store';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
 import { HeartText } from './HeartText';
 import { CandleIcon } from './Icons';
@@ -86,7 +86,12 @@ export function WishController() {
     applyFade(panel.current, open ? fade : 0, true);
     // Leaving the chapter (or the secret chapter opening) mid-wish.
     const busy = phaseRef.current === 'listening' || starting.current;
-    if (busy && (fade === 0 || experience.secret.active)) abandon();
+    if (busy && (fade === 0 || isAway())) abandon();
+    // The wish belongs to the cake: its last words do not follow her into the next chapter.
+    if (phaseRef.current === 'done' && timeline.current && (fade === 0 || isAway())) {
+      timeline.current.progress(1);
+      timeline.current = null;
+    }
   });
 
   const celebrate = useCallback(() => {
@@ -233,7 +238,9 @@ export function WishController() {
         )}
         <p className={styles.wishNote} role={note ? 'status' : undefined}>{note ?? wish.privacyNote}</p>
       </div>
-      <p ref={success} className={`${styles.wishSuccess} ${ui.goldText}`} role="status">{wish.success}</p>
+      <p ref={success} className={styles.wishSuccess} role="status">
+        <span className={ui.goldText}>{wish.success}</span>
+      </p>
     </>
   );
 }

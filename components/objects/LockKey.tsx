@@ -19,7 +19,7 @@ import {
 import { GoldenKeyModel, createKeyMaterial } from './GoldenKey';
 import { getGlowTexture } from '@/lib/textures';
 import { dispatchGate, gate, gateRefs, gateStore, type GatePhase } from '@/lib/gate';
-import { experience } from '@/lib/store';
+import { experience, isAway } from '@/lib/store';
 
 /* Where the key rests: just beside the heart's lower edge. */
 const HOME_POSITION = new Vector3(1.42, -1.02, 0.65);
@@ -153,7 +153,7 @@ export function LockKey() {
       glint.current?.scale.setScalar(0.9 + shine * 0.6 + hover * 0.4 + held * 0.3);
     }
 
-    const pinnable = !HIDDEN_PHASES.includes(current) && experience.progress < 0.02 && !experience.secret.active;
+    const pinnable = !HIDDEN_PHASES.includes(current) && experience.progress < 0.02 && !isAway();
     pinButton(key, camera, size.width, size.height, pinnable);
   });
 

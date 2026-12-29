@@ -11,12 +11,11 @@ import {
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   Shape,
-  SRGBColorSpace,
-  type Texture,
 } from 'three';
 import { getGlowTexture } from '@/lib/textures';
 import { experience } from '@/lib/store';
 import { materials } from './materials';
+import { coverTexture } from './photoMaterial';
 
 function roundedRect(w: number, h: number, r: number): Shape {
   const s = new Shape();
@@ -42,22 +41,6 @@ function ring(outerW: number, outerH: number, innerW: number, innerH: number, de
   return g;
 }
 
-/** Crops a texture to the frame's aspect ratio ("object-fit: cover"). */
-function cover(texture: Texture, aspect: number): void {
-  const img = texture.image as { width?: number; height?: number } | undefined;
-  const imgAspect = (img?.width ?? 1) / (img?.height ?? 1);
-  if (imgAspect > aspect) {
-    texture.repeat.set(aspect / imgAspect, 1);
-    texture.offset.set((1 - aspect / imgAspect) / 2, 0);
-  } else {
-    texture.repeat.set(1, imgAspect / aspect);
-    texture.offset.set(0, (1 - imgAspect / aspect) / 2);
-  }
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 16;
-  texture.needsUpdate = true;
-}
-
 interface GrandPortraitProps {
   src: string;
   position: [number, number, number];
@@ -71,7 +54,7 @@ export function GrandPortrait({ src, position, width = 2.4, height = 3.0 }: Gran
   const group = useRef<Group>(null);
 
   const res = useMemo(() => {
-    cover(texture, width / height);
+    coverTexture(texture, width / height);
     return {
       outer: ring(width + 0.56, height + 0.56, width + 0.06, height + 0.06, 0.14, 0.05),
       lip: ring(width + 0.14, height + 0.14, width, height, 0.05, 0.012),

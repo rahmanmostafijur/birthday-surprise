@@ -6,7 +6,7 @@ import { Vector3 } from 'three';
 import { KEY_IDS, keyStore } from '@/lib/keys';
 import { keyAnchors, keyButtons } from '@/lib/keyRegistry';
 import { isSceneActive } from '@/lib/timeline';
-import { experience } from '@/lib/store';
+import { experience, isAway } from '@/lib/store';
 
 /** Beyond this distance a key is too small to notice, so it can't be tapped. */
 const MAX_DISTANCE = 15;
@@ -31,7 +31,7 @@ export function KeyProjector() {
       const btn = keyButtons.get(id);
       if (!btn) continue;
       const obj = keyAnchors.get(id);
-      let show = !!obj && !collected.includes(id) && !experience.secret.active && isSceneActive(experience.progress, id, 0);
+      let show = !!obj && !collected.includes(id) && !isAway() && isSceneActive(experience.progress, id, 0);
       if (show && obj) {
         obj.getWorldPosition(world);
         show = world.distanceTo(camera.position) < MAX_DISTANCE;

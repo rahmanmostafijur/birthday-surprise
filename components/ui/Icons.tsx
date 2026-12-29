@@ -64,3 +64,19 @@ export function BackIcon() {
     </Icon>
   );
 }
+
+export function StarIcon() {
+  return (
+    <Icon>
+      <path d="M12 2.5c.7 5.6 3.2 8.2 9 9.5-5.8 1.3-8.3 3.9-9 9.5-.7-5.6-3.2-8.2-9-9.5 5.8-1.3 8.3-3.9 9-9.5z" fill="currentColor" fillOpacity="0.3" />
+    </Icon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Icon>
+  );
+}

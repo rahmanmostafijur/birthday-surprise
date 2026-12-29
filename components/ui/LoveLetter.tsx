@@ -5,18 +5,83 @@ import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { HeartText } from './HeartText';
 import { useVoice, VoiceControls } from './Voice';
-import ui from './ui.module.css';
-import styles from './surprises.module.css';
+import { WaxSeal } from './WaxSeal';
+import styles from './letter.module.css';
 
 type Stage = 'sealed' | 'opening' | 'open';
 
+/** Seconds of handwriting per character, clamped per line. */
 const WRITE_SPEED = 0.03;
 
+/** When the letter takes over keyboard focus: it is visible, and the seal is still there. */
+const FOCUS_AT = { full: 2.4, reduced: 0.35 } as const;
+
+interface LetterParts {
+  envelope: HTMLElement;
+  sheet: HTMLElement;
+  controls: HTMLElement | null;
+}
+
+/** Seal breaks, flap lifts, the letter slides out, comes closer and is written line by line. */
+function buildOpening({ envelope, sheet, controls }: LetterParts, reduced: boolean, onComplete: () => void): gsap.core.Timeline {
+  const part = gsap.utils.selector(envelope);
+  const tl = gsap.timeline({ onComplete });
+  if (reduced) {
+    tl.to(envelope, { autoAlpha: 0, duration: 0.5 })
+      .fromTo(sheet, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.3);
+  } else {
+    tl.to(part('[data-crack]'), { autoAlpha: 1, scale: 1.5, duration: 0.22, ease: 'power2.out' })
+      .to(part('[data-crack]'), { autoAlpha: 0, scale: 2.2, duration: 0.5 }, 0.22)
+      .to(part('[data-half="l"]'), { x: -30, y: 70, rotate: -44, autoAlpha: 0, duration: 0.95, ease: 'power2.in' }, 0.14)
+      .to(part('[data-half="r"]'), { x: 34, y: 82, rotate: 52, autoAlpha: 0, duration: 0.95, ease: 'power2.in' }, 0.14)
+      // Opacity only: hiding the button would drop keyboard focus.
+      .to(part('button'), { opacity: 0, duration: 0.4 }, 0.75)
+      .to(part('[data-fade]'), { autoAlpha: 0, duration: 0.4 }, 0.1)
+      .to(part('[data-flap]'), { rotateX: 178, duration: 1.05, ease: 'power2.inOut' }, 0.6)
+      // Past upright the flap is behind the letter, not in front of it.
+      .set(part('[data-flap]'), { zIndex: 0 }, 1.15)
+      .to(part('[data-sheet]'), { yPercent: -62, duration: 1.15, ease: 'power2.inOut' }, 1.45)
+      .to(envelope, { y: 120, autoAlpha: 0, duration: 0.95, ease: 'power2.in' }, 2.35)
+      .fromTo(sheet, { autoAlpha: 0, y: 46, scale: 0.7, rotateX: 26 }, { autoAlpha: 1, y: 0, scale: 1, rotateX: 0, duration: 1.25, ease: 'power3.out' }, 2.3);
+  }
+  let at = tl.duration() + (reduced ? 0.1 : -0.25);
+  sheet.querySelectorAll<HTMLElement>('[data-write]').forEach((el) => {
+    const seconds = reduced ? 0.3 : Math.min(2.6, Math.max(0.7, (el.textContent?.length ?? 20) * WRITE_SPEED));
+    tl.fromTo(el, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: seconds, ease: 'power1.inOut' }, at);
+    at += seconds + (reduced ? 0.05 : 0.2);
+  });
+  if (controls) tl.fromTo(controls, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8 }, at);
+  return tl;
+}
+
+/** The closed envelope, drawn from behind: pocket, folded sides, flap and seal. */
+function Envelope({ label, hint, onOpen }: { label: string; hint: string; onOpen: () => void }) {
+  return (
+    <>
+      <span className={styles.inside} aria-hidden="true" />
+      <span data-sheet className={styles.folded} aria-hidden="true" />
+      <span className={styles.pocket} aria-hidden="true">
+        <span className={`${styles.side} ${styles.sideL}`} />
+        <span className={`${styles.side} ${styles.sideR}`} />
+        <span className={styles.front} />
+      </span>
+      <span data-flap className={styles.flap} aria-hidden="true">
+        <span className={styles.flapOuter} />
+        <span className={styles.flapInner} />
+      </span>
+      <p data-fade className={styles.label}>{label}</p>
+      <button type="button" className={styles.seal} onClick={onOpen} aria-label={`${hint}: break the wax seal and open the letter`}>
+        <WaxSeal />
+      </button>
+      <p data-fade className={styles.hint}>{hint}</p>
+    </>
+  );
+}
+
 /**
- * The love letter, read entirely from the config. It arrives folded under a
- * wax seal that glows when approached; breaking the seal unfolds the letter,
- * writes it out by hand and reveals a golden button that plays the recorded
- * voice reading it (if the recording exists).
+ * The love letter, read entirely from the config. It arrives in an envelope
+ * under a wax seal; breaking the seal slides the letter out, writes it by hand
+ * and reveals a golden button that plays the recorded voice (if there is one).
  */
 export function LoveLetter() {
   const { salutation, paragraphs, closing, signature, envelopeLabel, sealHint, voice: recording } = birthdayConfig.letter;
@@ -27,7 +92,7 @@ export function LoveLetter() {
   const voice = useVoice(recording, lines);
   const [stage, setStage] = useState<Stage>('sealed');
   const envelope = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
 
@@ -36,73 +101,47 @@ export function LoveLetter() {
   }, []);
 
   const breakSeal = useCallback(() => {
-    if (stage !== 'sealed' || !envelope.current || !body.current) return;
+    const env = envelope.current;
+    const paper = sheet.current;
+    if (stage !== 'sealed' || !env || !paper) return;
     setStage('opening');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const env = gsap.utils.selector(envelope.current);
-    const bodyEl = body.current;
-    const tl = gsap.timeline({
-      onComplete: () => {
-        bodyEl.style.height = 'auto';
-        // The seal button is about to disappear: keep keyboard focus on the letter.
-        const sealFocused = envelope.current?.contains(document.activeElement) ?? false;
-        if (sealFocused) bodyEl.focus({ preventScroll: true });
-        setStage('open');
-      },
+    timeline.current = buildOpening({ envelope: env, sheet: paper, controls: controls.current }, reduced, () => {
+      setStage('open');
     });
-    tl.to(env('[data-crack]'), { autoAlpha: 1, scale: 1.6, duration: 0.25, ease: 'power2.out' })
-      .to(env('[data-crack]'), { autoAlpha: 0, scale: 2.4, duration: 0.5 }, 0.25)
-      .to(env('[data-half="l"]'), { x: -34, y: 46, rotate: -38, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 0.15)
-      .to(env('[data-half="r"]'), { x: 34, y: 52, rotate: 42, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 0.15)
-      .to(env('[data-fade]'), { autoAlpha: 0, duration: 0.5 }, 0.2)
-      .to(envelope.current, { height: 0, paddingTop: 0, paddingBottom: 0, duration: 0.6, ease: 'power2.inOut' }, 0.7)
-      .fromTo(bodyEl, { height: 0, rotateX: 75, autoAlpha: 0.3 }, {
-        height: bodyEl.scrollHeight, rotateX: 0, autoAlpha: 1, duration: reduced ? 0.5 : 1.4, ease: 'power3.inOut',
-      }, 0.9);
-    let at = reduced ? 1.4 : 2.1;
-    gsap.utils.toArray<HTMLElement>(bodyEl.querySelectorAll('[data-write]')).forEach((el) => {
-      const d = reduced ? 0.3 : Math.min(2.6, Math.max(0.7, (el.textContent?.length ?? 20) * WRITE_SPEED));
-      tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: d, ease: 'power1.inOut' }, at);
-      at += d + (reduced ? 0.05 : 0.2);
-    });
-    if (controls.current) tl.fromTo(controls.current, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8 }, at);
-    timeline.current = tl;
+    // The seal is about to disappear: hand keyboard focus to the letter before it does.
+    timeline.current.call(() => {
+      if (env.contains(document.activeElement)) paper.focus({ preventScroll: true });
+    }, [], reduced ? FOCUS_AT.reduced : FOCUS_AT.full);
   }, [stage]);
 
   return (
-    <>
+    <div className={styles.stage}>
       {stage !== 'open' && (
         <div ref={envelope} className={styles.envelope}>
-          <p data-fade className={styles.envelopeLabel}>{envelopeLabel}</p>
-          <span data-fade className={styles.crease} aria-hidden="true" />
-          <button type="button" className={styles.waxSeal} onClick={breakSeal} aria-label={`${sealHint}: break the wax seal and open the letter`}>
-            <span data-half="l" className={`${styles.sealHalf} ${styles.sealHalfL}`} aria-hidden="true" />
-            <span data-half="r" className={`${styles.sealHalf} ${styles.sealHalfR}`} aria-hidden="true" />
-            <span data-crack className={styles.sealCrack} aria-hidden="true" />
-          </button>
-          <p data-fade className={styles.sealHint}>{sealHint}</p>
+          <Envelope label={envelopeLabel} hint={sealHint} onOpen={breakSeal} />
         </div>
       )}
       <div
-        ref={body}
-        className={styles.letterBody}
-        style={stage === 'open' ? undefined : { height: 0 }}
+        ref={sheet}
+        className={`${styles.paper} ${stage === 'sealed' ? styles.paperHidden : ''}`}
         aria-hidden={stage === 'sealed'}
-        tabIndex={-1}
+        // Reachable by keyboard once open, because a long letter scrolls.
+        tabIndex={stage === 'open' ? 0 : -1}
       >
         {lines.map((text, i) => (
           <p
             key={i}
             data-write
-            className={`${styles.letterLine} ${i === 0 ? ui.letterSalutation : ''} ${i === lines.length - 1 ? ui.letterClosing : ''} ${voice.active === i ? styles.reading : ''}`}
+            className={`${i === 0 ? styles.salutation : ''} ${i === lines.length - 1 ? styles.closing : ''} ${voice.active === i ? styles.reading : ''}`}
           >
             <HeartText>{text}</HeartText>
           </p>
         ))}
-        <div ref={controls} className={styles.letterControls}>
+        <div ref={controls} className={styles.controls}>
           <VoiceControls voice={voice} label={recording.label} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

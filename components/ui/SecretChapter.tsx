@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { silenceVoices } from '@/lib/audio';
-import { experience, resetSecret } from '@/lib/store';
+import { experience, resetConstellation, resetSecret } from '@/lib/store';
 import { HeartText } from './HeartText';
 import { BackIcon } from './Icons';
 import { useVoice, VoiceControls } from './Voice';
@@ -61,6 +61,7 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
       .to(veil.current, { autoAlpha: 1, duration: 0.9, ease: 'power2.in' })
       .call(() => {
         resetSecret();
+        resetConstellation();
         // DimVeil fades the journey back in from darkness.
         experience.dim = 1;
         gsap.to(experience, { dim: 0, duration: 1.4, ease: 'power2.out' });
@@ -87,6 +88,8 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
       .call(() => {
         resetSecret();
         s.active = true;
+        // Coming from the constellation, its stars stay until the dark covers them.
+        resetConstellation();
       }, [], 1.45)
       .to(veil.current, { autoAlpha: 0, duration: 1.3, ease: 'power2.out' }, 1.6)
       .to(s, { keys: 1, duration: 1.6, ease: 'power1.out' }, 1.7)
@@ -131,9 +134,14 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
       window.removeEventListener('keydown', onKey);
       html.style.overflow = prevOverflow;
       if (experience.secret.active) resetSecret();
+      resetConstellation();
       // After this render the journey is interactive again; restore focus there.
       requestAnimationFrame(() => {
-        if (opener?.isConnected) opener.focus({ preventScroll: true });
+        // Coming from the constellation there is no opener left; use the button that leads here.
+        const target = opener?.isConnected && opener !== document.body
+          ? opener
+          : document.querySelector<HTMLElement>('[data-secret-return]');
+        target?.focus({ preventScroll: true });
       });
     };
   }, [leave]);

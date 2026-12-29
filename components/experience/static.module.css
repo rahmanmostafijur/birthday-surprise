@@ -157,8 +157,12 @@
 }
 
 .letter {
-  margin-top: 48px;
-  max-height: none;
+  --letter-max-height: none;
+  --letter-hint: #7a1630;
+  --letter-hint-shadow: none;
+  --letter-shadow: rgba(100, 36, 60, 0.4);
+  max-width: 580px;
+  margin: 48px auto 84px;
 }
 
 .giftButton {

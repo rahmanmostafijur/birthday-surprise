@@ -12,6 +12,7 @@ import {
   MeshStandardMaterial,
 } from 'three';
 import { getGlowTexture } from '@/lib/textures';
+import { getPaleMarbleTexture, getWaxGlowTexture } from '@/lib/surfaceTextures';
 
 export const PALETTE = {
   plum: '#170D22',
@@ -48,10 +49,22 @@ export const materials = {
     })),
   cream: () =>
     shared('cream', () => new MeshPhysicalMaterial({
-      color: '#fbeee0', roughness: 0.55, sheen: 0.6, sheenColor: new Color('#ffe2c6'), sheenRoughness: 0.5,
+      color: '#f6e6d6', roughness: 0.5, sheen: 0.6, sheenColor: new Color('#ffe2c6'), sheenRoughness: 0.5,
+    })),
+  pearl: () =>
+    shared('pearl', () => new MeshPhysicalMaterial({
+      color: '#fff3e8', roughness: 0.16, clearcoat: 1, sheen: 0.8, sheenColor: new Color('#ffcfd8'),
+    })),
+  /** Lettering: paler than rose gold, so it stays readable against the night. */
+  champagne: () =>
+    shared('champagne', () => new MeshPhysicalMaterial({
+      color: '#ffd9b4', metalness: 1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.12,
+      emissive: new Color('#7a3a1c'), emissiveIntensity: 0.32, envMapIntensity: 1.9,
     })),
   marble: () =>
-    shared('marble', () => new MeshStandardMaterial({ color: '#d9c3b4', roughness: 0.42, metalness: 0.05 })),
+    shared('marble', () => new MeshStandardMaterial({
+      map: getPaleMarbleTexture(), color: '#e6d6ca', roughness: 0.34, metalness: 0.02,
+    })),
   velvet: () =>
     shared('velvet', () => new MeshPhysicalMaterial({
       color: '#5b1229', roughness: 0.85, sheen: 1, sheenRoughness: 0.35, sheenColor: new Color('#ff8fa8'),
@@ -64,25 +77,35 @@ export const materials = {
     })),
   rosePetal: () =>
     shared('rosePetal', () => new MeshPhysicalMaterial({
-      color: '#b3112e', roughness: 0.55, sheen: 0.8, sheenColor: new Color('#ff5a78'), sheenRoughness: 0.4,
-      side: DoubleSide,
+      color: '#c4122f', roughness: 0.58, sheen: 0.7, sheenColor: new Color('#ff6a84'), sheenRoughness: 0.4,
+      side: DoubleSide, vertexColors: true,
     })),
   pinkRose: () =>
     shared('pinkRose', () => new MeshPhysicalMaterial({
-      color: '#f08aa0', roughness: 0.5, sheen: 0.8, sheenColor: new Color('#ffd0da'), side: DoubleSide,
+      color: '#f6b3bb', roughness: 0.58, sheen: 0.7, sheenColor: new Color('#ffe0e2'), sheenRoughness: 0.4,
+      side: DoubleSide, vertexColors: true,
     })),
   leaf: () =>
-    shared('leaf', () => new MeshStandardMaterial({ color: '#1f3a1f', roughness: 0.6, side: DoubleSide })),
+    shared('leaf', () => new MeshStandardMaterial({ color: '#24402a', roughness: 0.48, side: DoubleSide })),
   wax: () =>
     shared('wax', () => new MeshPhysicalMaterial({
       color: '#fff3e2', roughness: 0.45, transmission: 0, sheen: 0.4, sheenColor: new Color('#ffd9a8'),
-      emissive: new Color('#ff9f4a'), emissiveIntensity: 0.08,
+      emissiveMap: getWaxGlowTexture(), emissive: new Color('#ffffff'), emissiveIntensity: 0.6,
     })),
   glow: () =>
     shared('glow', () => new MeshBasicMaterial({
-      map: getGlowTexture(), color: '#ffcb83', transparent: true, depthWrite: false,
+      map: getGlowTexture(), color: '#d98f4a', transparent: true, depthWrite: false,
       blending: AdditiveBlending, toneMapped: false,
     })),
+  /** Candlelight pooled on whatever a candle stands on. */
+  candlePool: () =>
+    shared('candlePool', () => new MeshBasicMaterial({
+      map: getGlowTexture(), color: '#a8561f', transparent: true, opacity: 0.6, depthWrite: false,
+      blending: AdditiveBlending,
+    })),
+  mote: () =>
+    shared('mote', () => new MeshBasicMaterial({ color: new Color('#ffcf8a').multiplyScalar(2.2), toneMapped: false })),
+  wick: () => shared('wick', () => new MeshBasicMaterial({ color: '#1a0d06' })),
   darkGlass: () =>
     shared('darkGlass', () => new MeshPhysicalMaterial({
       color: '#ffffff', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.18,

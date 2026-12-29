@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, DoubleSide, InstancedMesh, MeshStandardMaterial, Object3D, PlaneGeometry } from 'three';
+import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { experience } from '@/lib/store';
 import { BUDGET } from '@/lib/device';
 
@@ -64,5 +65,5 @@ export function Confetti({ area = [16, 9, 12] }: ConfettiProps) {
     m.instanceMatrix.needsUpdate = true;
   });
 
-  return <instancedMesh ref={ref} args={[geometry, material, count]} frustumCulled={false} />;
+  return <instancedMesh layers={UNMIRRORED_LAYER} ref={ref} args={[geometry, material, count]} frustumCulled={false} />;
 }

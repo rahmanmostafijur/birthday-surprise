@@ -29,6 +29,7 @@ export interface ExperienceState {
   glow: number;
   wish: WishState;
   secret: SecretState;
+  constellation: ConstellationState;
   /** Id of the hidden key currently hovered or focused, if any. */
   keyHover: string | null;
 }
@@ -58,6 +59,28 @@ export interface SecretState {
   room: number;
 }
 
+/** Beats of the memory constellation, each 0..1, driven by ConstellationChapter. */
+export interface ConstellationState {
+  /** True while the camera is under the constellation's sky (chapters hidden). */
+  active: boolean;
+  /** The five golden stars appear above the hills. */
+  rise: number;
+  /** They travel to their places in the heart. */
+  gather: number;
+  /** The golden line that joins them, drawn from star to star. */
+  link: number;
+  /** The finished heart glows and beats. */
+  heart: number;
+  /** Makes room for the open memory beside (or below) the heart. */
+  aside: number;
+  /** Star hovered, focused or open: 0-4, or null. */
+  focus: number | null;
+}
+
+const restingConstellation = (): ConstellationState => ({
+  active: false, rise: 0, gather: 0, link: 0, heart: 0, aside: 0, focus: null,
+});
+
 export const experience: ExperienceState = {
   progress: 0,
   scroll: 0,
@@ -70,6 +93,7 @@ export const experience: ExperienceState = {
   glow: 0,
   wish: { wind: 0, progress: 0, burst: 0 },
   secret: { active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0 },
+  constellation: restingConstellation(),
   keyHover: null,
 };
 
@@ -81,3 +105,10 @@ export function registerAnchor(name: string, el: HTMLElement | null): void {
   if (el) experience.anchors.set(name, el);
   else experience.anchors.delete(name);
 }
+
+export function resetConstellation(): void {
+  Object.assign(experience.constellation, restingConstellation());
+}
+
+/** True while the camera has left the five chapters for the constellation or the secret room. */
+export const isAway = (): boolean => experience.secret.active || experience.constellation.active;

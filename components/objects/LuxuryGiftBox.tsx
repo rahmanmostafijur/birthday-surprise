@@ -16,6 +16,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import { BEATS, beat, easeInOutCubic } from '@/lib/timeline';
+import { createBowGeometry } from '@/lib/geometry/bow';
 import { experience } from '@/lib/store';
 import { materials } from './materials';
 
@@ -102,21 +103,12 @@ function Ribbons({ width, height, material }: { width: number; height: number; m
   );
 }
 
-function Bow({ material }: { material: MeshPhysicalMaterial }) {
+function Bow({ geometry, material }: { geometry: BufferGeometry; material: MeshPhysicalMaterial }) {
   return (
-    <group position={[0, LID_H + 0.04, 0]}>
-      {[1, -1].map((s) => (
-        <mesh key={s} material={material} position={[s * 0.2, 0.09, 0]} rotation={[Math.PI / 2, 0, s * 0.35]} scale={[1, 0.38, 0.62]} castShadow>
-          <torusGeometry args={[0.19, 0.055, 14, 40]} />
-        </mesh>
-      ))}
-      {[1, -1].map((s) => (
-        <mesh key={`tail${s}`} material={material} position={[s * 0.16, 0.0, 0.17]} rotation={[0.25, s * 0.5, s * -0.5]}>
-          <boxGeometry args={[0.12, 0.012, 0.42]} />
-        </mesh>
-      ))}
-      <mesh material={material} position={[0, 0.06, 0]} scale={[1, 0.8, 0.9]} castShadow>
-        <sphereGeometry args={[0.08, 20, 14]} />
+    <group position={[0, LID_H + 0.02, 0]}>
+      <mesh geometry={geometry} material={material} castShadow />
+      <mesh material={material} position={[0, 0.06, 0]} scale={[1, 0.78, 0.9]} castShadow>
+        <sphereGeometry args={[0.075, 20, 14]} />
       </mesh>
     </group>
   );
@@ -130,9 +122,12 @@ export function LuxuryGiftBox() {
   const glowPlane = useRef<Mesh>(null);
 
   const res = useMemo(() => {
-    const ribbon = materials.gold().clone() as MeshPhysicalMaterial;
-    ribbon.roughness = 0.28;
-    ribbon.emissive = new Color('#ff9d3c');
+    // Champagne satin: a soft sheen across the weave rather than polished metal.
+    const ribbon = new MeshPhysicalMaterial({
+      color: '#f3cfa0', metalness: 0.45, roughness: 0.36, sheen: 1, sheenRoughness: 0.4,
+      sheenColor: new Color('#fff0d8'), envMapIntensity: 1.5, emissive: new Color('#a8642c'), side: DoubleSide,
+    });
+    const bow = createBowGeometry();
     const shaftMat = new ShaderMaterial({
       vertexShader: shaftVertex, fragmentShader: shaftFragment,
       uniforms: { uTime: { value: 0 }, uIntensity: { value: 0 } },
@@ -145,7 +140,7 @@ export function LuxuryGiftBox() {
     });
     const riseGeo = riseGeometry(experience.quality === 'high' ? 380 : 160);
     const inner = new MeshPhysicalMaterial({ color: '#ffd9a0', emissive: new Color('#ffb45a'), emissiveIntensity: 0, toneMapped: false });
-    return { ribbon, shaftMat, riseMat, riseGeo, inner };
+    return { ribbon, shaftMat, riseMat, riseGeo, inner, bow };
   }, []);
 
   useEffect(() => () => Object.values(res).forEach((r) => r.dispose()), [res]);
@@ -184,7 +179,7 @@ export function LuxuryGiftBox() {
       <group ref={lid} position={[0, H, 0]}>
         <RoundedBox args={[LID_W, LID_H, LID_W]} radius={0.03} smoothness={3} material={velvet} position={[0, LID_H / 2, 0]} castShadow />
         <Ribbons width={LID_W} height={LID_H} material={res.ribbon} />
-        <Bow material={res.ribbon} />
+        <Bow geometry={res.bow} material={res.ribbon} />
       </group>
 
       <mesh ref={shaft} material={res.shaftMat} position={[0, H + 1.75, 0]}>

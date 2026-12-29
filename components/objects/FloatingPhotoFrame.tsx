@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { RoundedBox, Text } from '@react-three/drei';
+import { Text } from '@react-three/drei';
 import {
   AdditiveBlending,
   Color,
@@ -10,159 +10,193 @@ import {
   Group,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  Path,
   Shape,
-  SRGBColorSpace,
+  ShapeGeometry,
   Texture,
   Vector3,
+  type BufferGeometry,
 } from 'three';
+import { createHeartShape } from '@/lib/geometry/heart';
 import { getGlowTexture, getPaperTexture } from '@/lib/textures';
 import { experience } from '@/lib/store';
+import { RoseSpray } from './RoseCluster';
 import { materials } from './materials';
+import { coverTexture, createPhotoMaterial } from './photoMaterial';
 
-export const FRAME_W = 1.7;
-export const FRAME_H = 2.12;
-const PHOTO = 1.5;
-const PHOTO_Y = 0.2;
+export const FRAME_W = 2.06;
+export const FRAME_H = 2.06;
+/** Opening of the mat, and the print that sits a little behind it. */
+const OPENING = 1.5;
+const PRINT = 1.56;
+const MAT = 1.84;
+const PLATE_Y = -FRAME_H / 2 + 0.06;
+/** Seconds a photograph takes to develop once it comes into focus. */
+const DEVELOP_SECONDS = 1.5;
+const DEVELOP_AT = 0.12;
 
-function roundedRect(w: number, h: number, r: number): Shape {
-  const s = new Shape();
+function rect<T extends Shape | Path>(path: T, w: number, h: number, r: number): T {
   const x = -w / 2;
   const y = -h / 2;
-  s.moveTo(x + r, y);
-  s.lineTo(x + w - r, y);
-  s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r);
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h);
-  s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r);
-  s.quadraticCurveTo(x, y, x + r, y);
-  return s;
+  path.moveTo(x + r, y);
+  path.lineTo(x + w - r, y);
+  path.quadraticCurveTo(x + w, y, x + w, y + r);
+  path.lineTo(x + w, y + h - r);
+  path.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  path.lineTo(x + r, y + h);
+  path.quadraticCurveTo(x, y + h, x, y + h - r);
+  path.lineTo(x, y + r);
+  path.quadraticCurveTo(x, y, x + r, y);
+  return path;
 }
 
-let edgeGeometry: ExtrudeGeometry | null = null;
-function getEdgeGeometry(): ExtrudeGeometry {
-  if (!edgeGeometry) {
-    const outer = roundedRect(FRAME_W + 0.07, FRAME_H + 0.07, 0.05);
-    outer.holes.push(roundedRect(FRAME_W - 0.005, FRAME_H - 0.005, 0.03));
-    edgeGeometry = new ExtrudeGeometry(outer, { depth: 0.05, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 });
-    edgeGeometry.translate(0, 0, -0.025);
-  }
-  return edgeGeometry;
+function moulding(outer: number, inner: number, depth: number, bevel: number, z: number): ExtrudeGeometry {
+  const shape = rect(new Shape(), outer, outer, 0.03);
+  shape.holes.push(rect(new Path(), inner, inner, 0.015));
+  const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 6 });
+  g.translate(0, 0, z);
+  return g;
 }
 
-/** Crops a texture to a square ("object-fit: cover"). */
-function coverSquare(texture: Texture): void {
-  const img = texture.image as { width?: number; height?: number } | undefined;
-  const w = img?.width ?? 1;
-  const h = img?.height ?? 1;
-  const aspect = w / h;
-  if (aspect > 1) {
-    texture.repeat.set(1 / aspect, 1);
-    texture.offset.set((1 - 1 / aspect) / 2, 0);
-  } else {
-    texture.repeat.set(1, aspect);
-    texture.offset.set(0, (1 - aspect) / 2);
-  }
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 16;
-  texture.needsUpdate = true;
+interface FrameParts {
+  outer: BufferGeometry;
+  groove: BufferGeometry;
+  lip: BufferGeometry;
+  mat: BufferGeometry;
+  fillet: BufferGeometry;
+  back: BufferGeometry;
+  crest: BufferGeometry;
+  plate: BufferGeometry;
 }
+
+let parts: FrameParts | null = null;
+
+/** One set of mouldings, shared by every frame for the life of the page. */
+function getParts(): FrameParts {
+  if (parts) return parts;
+  const mat = rect(new Shape(), MAT, MAT, 0.01);
+  mat.holes.push(rect(new Path(), OPENING, OPENING, 0.006));
+  const crest = createHeartShape(0.26, 64);
+  crest.holes.push(createHeartShape(0.215, 64));
+  parts = {
+    outer: moulding(FRAME_W - 0.06, 1.9, 0.06, 0.03, -0.02),
+    groove: moulding(1.9, 1.86, 0.03, 0.008, -0.01),
+    lip: moulding(1.86, 1.8, 0.02, 0.012, 0.006),
+    mat: new ShapeGeometry(mat),
+    fillet: moulding(OPENING + 0.05, OPENING + 0.022, 0.004, 0.004, 0.012),
+    back: new ExtrudeGeometry(rect(new Shape(), FRAME_W - 0.05, FRAME_H - 0.05, 0.03), { depth: 0.03, bevelEnabled: false }).translate(0, 0, -0.07),
+    crest: new ExtrudeGeometry(crest, { depth: 0.006, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 }).translate(0, 0, -0.084),
+    plate: new ExtrudeGeometry(rect(new Shape(), 0.62, 0.1, 0.03), { depth: 0.01, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3 }).translate(0, 0, 0.058),
+  };
+  return parts;
+}
+
+let matBoard: MeshPhysicalMaterial | null = null;
+const getMatBoard = (): MeshPhysicalMaterial => (matBoard ??= new MeshPhysicalMaterial({
+  map: getPaperTexture(), color: '#efe2d2', roughness: 0.86, sheen: 0.3, sheenColor: new Color('#fff2e6'),
+}));
 
 interface FloatingPhotoFrameProps {
   texture: Texture;
   position: Vector3;
   faceTarget: Vector3;
+  /** Engraved on the brass plate, e.g. "Chapter I". */
   date?: string;
-  title?: string;
-  /** Returns how much this frame is in focus (0..1). */
+  /** Returns how much this frame is in focus (0..1). Without it the frame is scenery. */
   getFocus?: () => number;
+  /** 0..1: how far it has stepped into view. Chapters still to come wait their turn. */
+  getPresence?: () => number;
   scale?: number;
   tilt?: number;
   seed?: number;
+  /** Roses tucked into the lower corner, on the side given by `roseSide`. */
+  roses?: number;
+  roseSide?: 1 | -1;
 }
 
-/** Polaroid-style memory with rose-gold edge, glass cover and glowing date. */
+/** A photograph behind a cream mat, in a stepped gold frame with a velvet back. */
 export function FloatingPhotoFrame({
-  texture, position, faceTarget, date, title, getFocus, scale = 1, tilt = 0, seed = 0,
+  texture, position, faceTarget, date, getFocus, getPresence, scale = 1, tilt = 0, seed = 0, roses = 0, roseSide = 1,
 }: FloatingPhotoFrameProps) {
   const group = useRef<Group>(null);
   const inner = useRef<Group>(null);
+  const p = getParts();
 
-  const mats = useMemo(() => {
-    coverSquare(texture);
-    const photo = new MeshBasicMaterial({ map: texture, toneMapped: true, color: new Color(0.92, 0.9, 0.9) });
-    const paper = new MeshPhysicalMaterial({ map: getPaperTexture(), color: '#e9dccd', roughness: 0.8, sheen: 0.3, sheenColor: new Color('#fff2e6') });
+  const res = useMemo(() => {
+    coverTexture(texture, 1);
     const halo = new MeshBasicMaterial({
-      map: getGlowTexture(), color: '#ffb46a', transparent: true, opacity: 0,
+      map: getGlowTexture(), color: '#c97b3e', transparent: true, opacity: 0,
       blending: AdditiveBlending, depthWrite: false, toneMapped: false,
     });
-    const glass = new MeshPhysicalMaterial({
-      // Satin rather than mirror glass: a sharp highlight lands on faces as a white dot.
-      color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.55, depthWrite: false,
-    });
-    return { photo, paper, halo, glass };
+    return { photo: createPhotoMaterial(texture), halo };
   }, [texture]);
 
-  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  useEffect(() => () => {
+    res.photo.material.dispose();
+    res.halo.dispose();
+  }, [res]);
 
   useEffect(() => {
     group.current?.lookAt(faceTarget);
   }, [faceTarget]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.elapsedTime * experience.motion;
     const focus = getFocus ? getFocus() : 0;
     if (inner.current) {
-      inner.current.position.y = Math.sin(t * 0.7 + seed) * 0.08;
-      inner.current.rotation.z = tilt * (1 - focus * 0.8) + Math.sin(t * 0.5 + seed) * 0.02;
-      inner.current.rotation.y = Math.sin(t * 0.4 + seed * 2) * 0.05 * (1 - focus);
-      inner.current.scale.setScalar(scale * (1 + focus * 0.05));
+      inner.current.position.y = Math.sin(t * 0.7 + seed) * 0.07;
+      inner.current.rotation.z = tilt * (1 - focus * 0.8) + Math.sin(t * 0.5 + seed) * 0.015;
+      inner.current.rotation.x = Math.sin(t * 0.45 + seed * 1.3) * 0.025;
+      inner.current.rotation.y = Math.sin(t * 0.4 + seed * 2) * 0.05;
+      const presence = getPresence ? getPresence() : 1;
+      inner.current.visible = presence > 0.01;
+      inner.current.scale.setScalar(scale * (1 + focus * 0.04) * Math.max(0.01, presence));
     }
-    mats.halo.opacity = 0.06 + focus * 0.22;
-    mats.photo.color.setScalar(0.7 + focus * 0.3);
+    const { reveal, material } = res.photo;
+    if (!getFocus) reveal.value = 1;
+    else if (focus > DEVELOP_AT || reveal.value > 0) {
+      reveal.value = experience.motion < 1 ? 1 : Math.min(1, reveal.value + delta / DEVELOP_SECONDS);
+    }
+    res.halo.opacity = 0.1 + focus * 0.28;
+    material.color.setScalar(0.62 + focus * 0.36);
   });
 
   return (
     <group ref={group} position={position}>
       <group ref={inner}>
-        <mesh material={mats.halo} position={[0, 0, -0.12]} scale={[FRAME_W * 2.6, FRAME_H * 2.2, 1]}>
+        <mesh material={res.halo} position={[0, 0, -0.3]} scale={[FRAME_W * 2.7, FRAME_H * 2.4, 1]}>
           <planeGeometry args={[1, 1]} />
         </mesh>
-        <RoundedBox args={[FRAME_W, FRAME_H, 0.035]} radius={0.015} smoothness={2} material={mats.paper} castShadow />
-        <mesh geometry={getEdgeGeometry()} material={materials.roseGold()} />
-        <mesh material={mats.photo} position={[0, PHOTO_Y, 0.019]}>
-          <planeGeometry args={[PHOTO, PHOTO]} />
+        <mesh geometry={p.back} material={materials.velvet()} />
+        <mesh geometry={p.crest} material={materials.gold()} />
+        <mesh material={res.photo.material} position={[0, 0, -0.03]}>
+          <planeGeometry args={[PRINT, PRINT]} />
         </mesh>
-        <mesh material={mats.glass} position={[0, 0, 0.03]}>
-          <planeGeometry args={[FRAME_W, FRAME_H]} />
-        </mesh>
-        {title && (
-          <Text
-            font="/fonts/dancing-script-600.woff"
-            fontSize={0.15}
-            color="#4a1d2c"
-            position={[0, -0.8, 0.032]}
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={FRAME_W - 0.2}
-          >
-            {title}
-          </Text>
-        )}
+        <mesh geometry={p.mat} material={getMatBoard()} position={[0, 0, 0.008]} receiveShadow />
+        <mesh geometry={p.fillet} material={materials.gold()} />
+        <mesh geometry={p.lip} material={materials.roseGold()} />
+        <mesh geometry={p.groove} material={materials.velvet()} />
+        <mesh geometry={p.outer} material={materials.gold()} castShadow />
         {date && (
-          <Text
-            font="/fonts/inter-500.woff"
-            fontSize={0.085}
-            letterSpacing={0.22}
-            color="#ffd08a"
-            position={[0, -FRAME_H / 2 - 0.2, 0.02]}
-            anchorX="center"
-            anchorY="middle"
-            material-toneMapped={false}
-          >
-            {date.toUpperCase()}
-          </Text>
+          <>
+            <mesh geometry={p.plate} material={materials.champagne()} position={[0, PLATE_Y, 0]} />
+            <Text
+              font="/fonts/playfair-display-600.woff"
+              fontSize={0.052}
+              letterSpacing={0.2}
+              color="#4a1d2c"
+              position={[0, PLATE_Y, 0.08]}
+              anchorX="center"
+              anchorY="middle"
+            >
+              {date.toUpperCase()}
+            </Text>
+          </>
+        )}
+        {roses > 0 && (
+          <group position={[roseSide * (FRAME_W / 2 - 0.16), -FRAME_H / 2 + 0.16, 0.09]} scale={[roseSide, 1, 1]}>
+            <RoseSpray count={roses} />
+          </group>
         )}
       </group>
     </group>

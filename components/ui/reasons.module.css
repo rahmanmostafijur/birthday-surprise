@@ -1,0 +1,30 @@
+.note {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Below the golden keys' hotspots (12): one key hides on a note. */
+  z-index: 11;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(5vh, 40px);
+  z-index: 11;
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--blush);
+  text-shadow: 0 1px 12px rgba(8, 8, 24, 0.95);
+  pointer-events: none;
+}

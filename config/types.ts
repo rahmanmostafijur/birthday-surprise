@@ -70,6 +70,8 @@ export interface BirthdayConfig {
     /** The card the camera flies to. A trailing ❤️ becomes a 3D heart. */
     featured: string;
     others: string[];
+    /** Shown while the notes circle the heart and can be picked up. */
+    pickHint: string;
   };
   letter: {
     salutation: string;
@@ -112,6 +114,20 @@ export interface BirthdayConfig {
     enterSecretLabel: string;
     /** Follows the count on the last page, e.g. "1 / 5 keys". */
     countLabel: string;
+  };
+  /** The sky that opens once all five keys are found: one star per memory. */
+  constellation: {
+    heading: string;
+    /** Shown under the heading until a star is opened. */
+    hint: string;
+    /** The final message at the centre of the heart. */
+    message: string;
+    signoff: string;
+    /** Label of the button at the centre of the heart. */
+    centreLabel: string;
+    closeMemoryLabel: string;
+    /** Label of the button that opens the constellation again. */
+    openLabel: string;
   };
   /** The landing gate: drag the golden key into the heart lock to begin. */
   gate: {

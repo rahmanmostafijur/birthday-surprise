@@ -1,4 +1,4 @@
-import { BufferGeometry, Matrix4, Shape, ShapeGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, Matrix4, Shape, ShapeGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** Teardrop petal outline, base at the origin, tip toward +y (height ≈ 1). */
@@ -35,42 +35,113 @@ export function createFloatingPetalGeometry(): BufferGeometry {
   return geo;
 }
 
-/**
- * A full rose head built from spirally arranged cupped petals (golden-angle
- * phyllotaxis). Base at y = 0, overall radius ≈ 0.5, height ≈ 0.55.
- */
-export function createRoseGeometry(petals = 17): BufferGeometry {
-  const base = createPetalGeometry(0.75, 0.32, 8);
-  const parts: BufferGeometry[] = [];
-  const m = new Matrix4();
-  const ry = new Matrix4();
-  const rx = new Matrix4();
-  const sc = new Matrix4();
-  const golden = Math.PI * (3 - Math.sqrt(5));
+/** One ring of petals, from the tight bud outward. Lengths are in rose units (radius ≈ 0.5). */
+interface PetalRing {
+  count: number;
+  /** Petal radius at its foot and at its widest. */
+  foot: number;
+  belly: number;
+  height: number;
+  lift: number;
+  /** Half the angle a petal wraps around the bud, in radians. */
+  wrap: number;
+  /** How far the lip rolls outward. */
+  roll: number;
+}
 
-  for (let i = 0; i < petals; i++) {
-    const layer = i / (petals - 1);
-    const angle = i * golden;
-    const radius = 0.02 + layer * 0.2;
-    const tilt = 0.08 + Math.pow(layer, 1.35) * 1.15;
-    const scale = 0.24 + layer * 0.3;
-    const lift = 0.2 * (1 - layer);
+const ROSE_RINGS: readonly PetalRing[] = [
+  { count: 2, foot: 0.02, belly: 0.055, height: 0.33, lift: 0.19, wrap: 1.75, roll: 0 },
+  { count: 3, foot: 0.04, belly: 0.12, height: 0.36, lift: 0.15, wrap: 1.3, roll: 0.02 },
+  { count: 4, foot: 0.06, belly: 0.2, height: 0.38, lift: 0.1, wrap: 1.05, roll: 0.06 },
+  { count: 5, foot: 0.07, belly: 0.3, height: 0.36, lift: 0.05, wrap: 0.86, roll: 0.13 },
+  { count: 5, foot: 0.08, belly: 0.41, height: 0.29, lift: 0, wrap: 0.82, roll: 0.19 },
+];
+/** Turn between rings, so no petal sits exactly behind another. */
+const RING_TWIST = 0.83;
 
-    sc.makeScale(scale * 1.05, scale, scale);
-    rx.makeRotationX(-tilt);
-    ry.makeRotationY(angle + Math.PI);
-    m.makeTranslation(Math.sin(angle) * radius, lift, Math.cos(angle) * radius)
-      .multiply(ry)
-      .multiply(rx)
-      .multiply(sc);
-    parts.push(base.clone().applyMatrix4(m));
+/** Writes one cupped, rolled petal wrapped around the rose's axis. */
+function buildRosePetal(ring: PetalRing, layer: number, angle: number, nu: number, nv: number): BufferGeometry {
+  const position: number[] = [];
+  const color: number[] = [];
+  const index: number[] = [];
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv;
+    const lip = Math.max(0, v - 0.62) / 0.38;
+    const spread = ring.wrap * (0.5 + 0.5 * Math.sin(Math.min(1, v * 1.5) * Math.PI * 0.5)) * (1 - 0.3 * v ** 5);
+    for (let i = 0; i <= nu; i++) {
+      const u = (i / nu) * 2 - 1;
+      // The top edge is rounded, with the faint point of a real petal in the middle.
+      const h = ring.height * (1 - 0.24 * u * u * u * u - 0.05 * Math.abs(u));
+      const theta = angle + u * spread;
+      const r = ring.foot + (ring.belly - ring.foot) * Math.pow(Math.sin(v * Math.PI * 0.5), 0.85)
+        + ring.roll * lip * lip * (1 - 0.35 * u * u) + u * 0.018;
+      const y = ring.lift + v * h - ring.roll * 0.7 * lip * lip * lip;
+      position.push(Math.sin(theta) * r, y, Math.cos(theta) * r);
+      // Light is lost between petals: dark at the foot, brightest along the lip.
+      const depth = 0.16 + 0.84 * Math.pow(v, 1.5);
+      const shade = depth * (0.62 + layer * 0.38) + lip * 0.16;
+      color.push(shade, shade * (0.92 + lip * 0.1), shade * (0.92 + lip * 0.1));
+      if (i < nu && j < nv) {
+        const a = j * (nu + 1) + i;
+        index.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1);
+      }
+    }
   }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  g.setAttribute('color', new BufferAttribute(new Float32Array(color), 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
 
+/**
+ * A garden rose: a tight spiral bud opening into wide petals with rolled
+ * lips. Vertex colours shade the folds, so materials must use them. Base at
+ * y = 0, overall radius ≈ 0.5, height ≈ 0.52.
+ */
+export function createRoseGeometry(detail: 'high' | 'low' = 'high'): BufferGeometry {
+  const [nu, nv] = detail === 'high' ? [6, 6] : [4, 5];
+  const parts = ROSE_RINGS.flatMap((ring, r) =>
+    Array.from({ length: ring.count }, (_, i) =>
+      buildRosePetal(ring, r / (ROSE_RINGS.length - 1), (i / ring.count) * Math.PI * 2 + r * RING_TWIST, nu, nv)),
+  );
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  if (!merged) throw new Error('Failed to build rose geometry');
+  return merged;
+}
+
+/** Petal tilt from upright and length, per ring, for a floating lotus light. */
+const LOTUS_RINGS = [
+  { count: 5, tilt: 0.42, size: 0.62 },
+  { count: 8, tilt: 0.85, size: 0.8 },
+  { count: 8, tilt: 1.22, size: 0.92 },
+] as const;
+
+/** An open lotus lit from within: warm at the heart, blush at the petal tips. */
+export function createLotusGeometry(): BufferGeometry {
+  const base = createPetalGeometry(0.55, -0.12, 4).toNonIndexed();
+  const count = base.attributes.position.count;
+  const color = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const y = Math.min(1, Math.max(0, base.attributes.position.getY(i)));
+    const heat = (1 - y) ** 1.6;
+    color.set([0.42 + heat * 2.2, 0.16 + heat * 1.25, 0.18 + heat * 0.42], i * 3);
+  }
+  base.setAttribute('color', new BufferAttribute(color, 3));
+  const m = new Matrix4();
+  const parts = LOTUS_RINGS.flatMap((ring, r) =>
+    Array.from({ length: ring.count }, (_, i) => {
+      const angle = (i / ring.count) * Math.PI * 2 + r * 0.4;
+      m.makeRotationY(angle).multiply(new Matrix4().makeRotationX(ring.tilt)).scale(new Vector3(ring.size * 0.8, ring.size, ring.size));
+      return base.clone().applyMatrix4(m);
+    }),
+  );
   const merged = mergeGeometries(parts, false);
   parts.forEach((p) => p.dispose());
   base.dispose();
-  if (!merged) throw new Error('Failed to build rose geometry');
-  merged.computeVertexNormals();
+  if (!merged) throw new Error('Failed to build lotus geometry');
   return merged;
 }
 

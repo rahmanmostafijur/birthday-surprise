@@ -30,7 +30,16 @@ const STORY_POINTS: Vec3[] = [
 /** Position of each memory along the pathway (0..1 of the curve length). */
 const MEMORY_T = [0.14, 0.32, 0.5, 0.68, 0.86] as const;
 /** Alternating sides of the path, starting on the left like the reference. */
-const MEMORY_SIDE = [-1, 1, -1, 1, -1] as const;
+export const MEMORY_SIDE = [-1, 1, -1, 1, -1] as const;
+
+/** Size of the story's photo frames; on narrow screens they must clear both edges. */
+export const STORY_FRAME_SCALE = { landscape: 1, portrait: 0.9 } as const;
+/**
+ * On wide screens each memory is laid out like an open book: the photograph
+ * on one page, its words on the other. This is how far (in world units) the
+ * camera looks past the photo to leave that second page free.
+ */
+const PAGE_OFFSET = 1.3;
 
 export interface CameraKey {
   p: number;
@@ -125,7 +134,13 @@ function buildCameraKeys(curve: CatmullRomCurve3, memories: MemoryPlacement[], c
   ];
   memories.forEach((m, i) => {
     const center = BEATS.memoryFocus[i];
-    const look = toTuple(m.position.clone().add(new Vector3(0, -0.32, 0)));
+    const forward = m.position.clone().sub(m.faceTarget).setY(0).normalize();
+    const right = new Vector3().crossVectors(forward, UP).normalize();
+    const look = toTuple(
+      m.position.clone()
+        .addScaledVector(right, portrait ? 0 : -m.side * PAGE_OFFSET)
+        .add(new Vector3(0, portrait ? -0.5 : -0.05, 0)),
+    );
     const arrive = m.faceTarget.clone();
     const leave = m.faceTarget.clone().lerp(m.position, 0.06);
     story.push({ p: center - MEMORY_DWELL, pos: toTuple(arrive), look });

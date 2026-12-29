@@ -8,18 +8,38 @@ import { keyButtons } from '@/lib/keyRegistry';
 import { experience } from '@/lib/store';
 import { gateRefs, gateStore } from '@/lib/gate';
 import { KeyIcon } from './KeyIcon';
+import { StarIcon } from './Icons';
 import styles from './surprises.module.css';
+import hunt from './keyHunt.module.css';
 
-/** Pause after the last key so its sparkle and message can land before the unlock begins. */
+/** Pause after the last key so its sparkle and message can land before the sky opens. */
 const UNLOCK_DELAY_MS = 2200;
 /** Lets the heart's lock finish opening before the hunt is explained. */
 const GUIDE_DELAY_MS = 1400;
 /** The key that opens the landing gate counts as the first key of the hunt. */
 const GATE_KEY_ID: KeyId = 'intro';
 
+/** A found key flies up from where it was hidden and lands in its place in the row. */
+function flyToRow(flyer: HTMLElement | null, from: DOMRect, row: HTMLElement | null, index: number): void {
+  const place = row?.querySelectorAll('svg')[index];
+  if (!flyer || !place || experience.motion < 1) return;
+  const to = place.getBoundingClientRect();
+  const start = { x: from.left + from.width / 2, y: from.top + from.height / 2 };
+  const end = { x: to.left + to.width / 2, y: to.top + to.height / 2 };
+  gsap.killTweensOf([flyer, place]);
+  gsap.timeline()
+    .set(flyer, { ...start, xPercent: -50, yPercent: -50, autoAlpha: 1, scale: 2.4, rotate: 0 })
+    .to(flyer, { y: start.y - 46, scale: 3.4, duration: 0.45, ease: 'power2.out' })
+    .to(flyer, { x: end.x, duration: 0.85, ease: 'power1.in' }, 0.45)
+    .to(flyer, { y: end.y, scale: 1, rotate: 360, duration: 0.85, ease: 'power2.inOut' }, 0.45)
+    .set(flyer, { autoAlpha: 0 })
+    .fromTo(place, { scale: 1.9 }, { scale: 1, duration: 0.7, ease: 'power3.out', transformOrigin: '50% 50%' });
+}
+
 interface KeyHuntProps {
-  /** Starts the secret-chapter sequence. */
-  onUnlock: () => void;
+  /** The fifth key has just been found. */
+  onComplete: () => void;
+  onOpenSecret: () => void;
   onOpenGuide: () => void;
 }
 
@@ -28,21 +48,27 @@ interface KeyHuntProps {
  * key (positioned by KeyProjector), the discreet collection indicator, and
  * the message shown for each key is found.
  */
-export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
-  const { keys: copy } = birthdayConfig;
+export function KeyHunt({ onComplete, onOpenSecret, onOpenGuide }: KeyHuntProps) {
+  const { keys: copy, constellation } = birthdayConfig;
+  const flyer = useRef<HTMLSpanElement>(null);
   const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const toast = useRef<HTMLDivElement>(null);
   const indicator = useRef<HTMLElement | null>(null);
   const unlockTimer = useRef<number | undefined>(undefined);
   const guideTimer = useRef<number | undefined>(undefined);
+  // The timer below must always call the newest version, which knows what is open by then.
+  const complete = useRef(onComplete);
+  complete.current = onComplete;
   const all = hasAllKeys(found);
 
   useEffect(() => {
     const toastEl = toast.current;
+    const flyerEl = flyer.current;
     return () => {
       window.clearTimeout(unlockTimer.current);
       window.clearTimeout(guideTimer.current);
       if (toastEl) gsap.killTweensOf(toastEl);
+      if (flyerEl) gsap.killTweensOf(flyerEl);
     };
   }, []);
 
@@ -52,8 +78,11 @@ export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
 
   const collect = useCallback((id: KeyId) => {
     // A hotspot used from the keyboard unmounts once collected: move focus to the key row.
-    const hadFocus = document.activeElement === keyButtons.get(id);
+    const hotspot = keyButtons.get(id);
+    const hadFocus = document.activeElement === hotspot;
+    const from = hotspot?.getBoundingClientRect();
     if (!keyStore.collect(id)) return;
+    if (from) flyToRow(flyer.current, from, indicator.current, KEY_IDS.indexOf(id));
     experience.keyHover = null;
     if (hadFocus) requestAnimationFrame(() => indicator.current?.focus({ preventScroll: true }));
     const all = hasAllKeys(keyStore.get());
@@ -70,9 +99,9 @@ export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
     }
     if (all) {
       window.clearTimeout(unlockTimer.current);
-      unlockTimer.current = window.setTimeout(onUnlock, UNLOCK_DELAY_MS);
+      unlockTimer.current = window.setTimeout(() => complete.current(), UNLOCK_DELAY_MS);
     }
-  }, [onUnlock, onOpenGuide]);
+  }, [onOpenGuide]);
 
   // Key 1 is the landing key: it is collected by putting it into the heart lock.
   useEffect(() => gateStore.subscribe(() => {
@@ -82,6 +111,12 @@ export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
     collect(GATE_KEY_ID);
     if (hadFocus) requestAnimationFrame(() => indicator.current?.focus({ preventScroll: true }));
   }), [collect]);
+
+  /** Choosing where to go cancels the automatic opening that may still be on its way. */
+  const choose = (open: () => void) => (): void => {
+    window.clearTimeout(unlockTimer.current);
+    open();
+  };
 
   const hover = (id: KeyId | null) => () => {
     experience.keyHover = id;
@@ -109,12 +144,18 @@ export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
 
       {found.length > 0 && (
         all ? (
-          <button ref={setIndicator} type="button" className={`${styles.keyIndicator} ${styles.keyIndicatorAll}`} onClick={onUnlock}>
-            <span className={styles.keyRow} aria-hidden="true">
-              {KEY_IDS.map((id) => <KeyIcon key={id} found />)}
-            </span>
-            <span>{copy.enterSecretLabel}</span>
-          </button>
+          <div className={hunt.found}>
+            <button ref={setIndicator} type="button" className={`${styles.keyIndicator} ${styles.keyIndicatorAll} ${hunt.secret}`} data-secret-return onClick={choose(onOpenSecret)}>
+              <span className={`${styles.keyRow} ${hunt.row}`} aria-hidden="true">
+                {KEY_IDS.map((id) => <KeyIcon key={id} found />)}
+              </span>
+              <span>{copy.enterSecretLabel}</span>
+            </button>
+            <button type="button" className={hunt.stars} onClick={choose(onComplete)} aria-label={constellation.openLabel}>
+              <StarIcon />
+              <span aria-hidden="true">{constellation.openLabel}</span>
+            </button>
+          </div>
         ) : (
           <button
             ref={setIndicator}
@@ -131,6 +172,8 @@ export function KeyHunt({ onUnlock, onOpenGuide }: KeyHuntProps) {
           </button>
         )
       )}
+
+      <span ref={flyer} className={hunt.flyer} aria-hidden="true"><KeyIcon found /></span>
 
       <div ref={toast} className={styles.keyToast} role="status" aria-live="polite">
         <span className={styles.keyToastSpark} aria-hidden="true">✦</span>

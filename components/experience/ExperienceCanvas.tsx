@@ -66,7 +66,9 @@ export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasPr
   return (
     <Canvas
       shadows="percentage"
-      frameloop={paused ? 'never' : 'always'}
+      // Drawing before every shader is ready would force them to finish one by
+      // one on the main thread, freezing the loader, instead of in parallel.
+      frameloop={ready && !paused ? 'always' : 'never'}
       dpr={dpr}
       camera={{ fov: 40, near: 0.1, far: 900, position: [0, 0.35, 9.6] }}
       gl={{
@@ -82,8 +84,8 @@ export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasPr
       style={{ position: 'fixed', inset: 0, width: '100%', height: '100%' }}
       aria-hidden="true"
     >
-      <color attach="background" args={['#0d0816']} />
-      <fogExp2 attach="fog" args={['#21102a', 0.036]} />
+      <color attach="background" args={['#080a18']} />
+      <fogExp2 attach="fog" args={['#1a1430', 0.03]} />
       {/* Slower devices shed extra resolution, then multisampling, rather than drop frames. */}
       {ready && !paused && (
         <PerformanceMonitor

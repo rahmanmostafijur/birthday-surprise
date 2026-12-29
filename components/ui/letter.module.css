@@ -1,0 +1,350 @@
+/* The love letter: an envelope with real folds, a poured wax seal, and the sheet inside it. */
+.stage {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  display: grid;
+  justify-items: center;
+  perspective: 1300px;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+/* ───────────── Envelope ───────────── */
+.envelope {
+  --fold: 57%;
+  position: relative;
+  width: min(430px, 100%);
+  aspect-ratio: 1.5;
+  align-self: start;
+  margin-top: 22px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 26px 24px var(--letter-shadow, rgba(4, 2, 12, 0.6))) drop-shadow(0 3px 3px rgba(20, 4, 12, 0.45));
+}
+
+.inside,
+.pocket,
+.side,
+.front {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+}
+
+/* Plum silk lining, seen once the flap is up. */
+.inside {
+  background:
+    repeating-linear-gradient(58deg, rgba(232, 187, 114, 0.16) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(-58deg, rgba(232, 187, 114, 0.16) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, #2a0d25, #4c1a38 60%, #2a0d25);
+  box-shadow: inset 0 14px 26px rgba(0, 0, 0, 0.55);
+}
+
+.folded {
+  position: absolute;
+  inset: 5% 5% 6%;
+  z-index: 1;
+  border-radius: 3px;
+  background:
+    var(--grain),
+    repeating-linear-gradient(180deg, transparent 0 21px, rgba(122, 60, 60, 0.13) 21px 22px) 0 24px / 100% 100% no-repeat,
+    linear-gradient(180deg, #fff6e6, #f3dfc4);
+  box-shadow: 0 -3px 10px rgba(20, 4, 12, 0.3);
+}
+
+.pocket {
+  z-index: 2;
+}
+
+.side {
+  background: var(--grain), linear-gradient(90deg, #ecd3b4, #f4e1c8 45%, #dcbf9d 50%, #f4e1c8 55%, #ecd3b4);
+}
+
+.sideL {
+  clip-path: polygon(0 0, 52% 54%, 0 100%);
+}
+
+.sideR {
+  clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+}
+
+/* The lower fold lies over both sides and casts a thin shadow along its edge. */
+.front {
+  background: var(--grain), linear-gradient(180deg, #fbeeda 40%, #efd9bc 100%);
+  clip-path: polygon(0 100%, 0 97%, 47% 48%, 50% 46%, 53% 48%, 100% 97%, 100% 100%);
+}
+
+.pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(90, 40, 30, 0.42), rgba(90, 40, 30, 0));
+  clip-path: polygon(0 97%, 47% 48%, 50% 46%, 53% 48%, 100% 97%, 100% 94%, 53% 45.4%, 50% 43.4%, 47% 45.4%, 0 94%);
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: var(--fold);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.flapOuter,
+.flapInner {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 2%, 54% 94%, 52% 98%, 50% 100%, 48% 98%, 46% 94%, 0 2%);
+  backface-visibility: hidden;
+}
+
+.flapOuter {
+  background: var(--grain), linear-gradient(180deg, #f3dfc4 0%, #fdf2e0 62%, #ecd2b0 100%);
+}
+
+.flapInner {
+  background:
+    repeating-linear-gradient(58deg, rgba(232, 187, 114, 0.2) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(-58deg, rgba(232, 187, 114, 0.2) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, #2f0f29, #5c2243);
+  transform: rotateX(180deg);
+}
+
+/* A thin gilt line just inside the flap's edge, and the shadow under it. */
+.flapOuter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #d9a25a, #b87a3c);
+  clip-path: polygon(6% 6%, 50% 91%, 94% 6%, 92.6% 6%, 50% 88%, 7.4% 6%);
+}
+
+.flap::before {
+  content: '';
+  position: absolute;
+  inset: 3% 0 -4%;
+  background: rgba(70, 25, 25, 0.38);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: blur(3px);
+  backface-visibility: hidden;
+}
+
+.label {
+  position: absolute;
+  inset: auto 0 6.5%;
+  z-index: 4;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-script);
+  font-size: clamp(25px, 2.3vw, 32px);
+  line-height: 1.1;
+  color: #7d2438;
+}
+
+.hint {
+  position: absolute;
+  inset: calc(100% + 14px) -20px auto;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--letter-hint, var(--cream));
+  text-shadow: var(--letter-hint-shadow, 0 1px 10px rgba(20, 2, 10, 0.95));
+}
+
+/* ───────────── Seal ───────────── */
+.seal {
+  position: absolute;
+  left: 50%;
+  top: var(--fold);
+  z-index: 5;
+  width: 92px;
+  height: 92px;
+  margin: -50px 0 0 -46px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 4px rgba(60, 10, 14, 0.55));
+  transition: transform 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seal::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 176, 92, 0.6) 0%, rgba(255, 170, 90, 0.2) 50%, transparent 70%);
+  opacity: 0.35;
+  transition: opacity 0.45s ease;
+  animation: invite 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.envelope:hover .seal,
+.seal:focus-visible {
+  transform: scale(1.05) rotate(-3deg);
+}
+
+.envelope:hover .seal::before,
+.seal:focus-visible::before {
+  opacity: 1;
+}
+
+@keyframes invite {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+
+.sealDefs {
+  position: absolute;
+}
+
+.sealHalf {
+  position: absolute;
+  inset: 0;
+}
+
+.sealHalf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each half is a jagged piece of the one seal, so they can break apart. */
+.sealHalfL {
+  clip-path: polygon(0 0, 54% 0, 47% 22%, 56% 41%, 46% 60%, 55% 79%, 49% 100%, 0 100%);
+}
+
+.sealHalfR {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 49% 100%, 55% 79%, 46% 60%, 56% 41%, 47% 22%);
+}
+
+.sealCrack {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0%, rgba(255, 200, 120, 0.7) 40%, transparent 70%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ───────────── The letter ───────────── */
+.paper {
+  position: relative;
+  width: 100%;
+  max-height: var(--letter-max-height, 58vh);
+  padding: clamp(24px, 3.2vw, 40px) clamp(24px, 3.6vw, 48px) clamp(22px, 3vw, 34px);
+  overflow: auto;
+  color: #3d1624;
+  font-family: var(--font-script);
+  font-size: clamp(17px, 1.55vw, 22px);
+  line-height: 1.42;
+  background:
+    var(--grain),
+    /* Two folds where it was creased to fit the envelope. */
+    linear-gradient(180deg, transparent 33%, rgba(120, 70, 45, 0.16) 33.3%, rgba(255, 255, 255, 0.35) 33.7%, transparent 35%, transparent 66%, rgba(120, 70, 45, 0.16) 66.3%, rgba(255, 255, 255, 0.35) 66.7%, transparent 68%),
+    linear-gradient(170deg, #fdf4e4 0%, #f6e6cd 60%, #ecd5b5 100%);
+  border-radius: 3px;
+  box-shadow:
+    0 30px 50px -18px var(--letter-shadow, rgba(4, 2, 12, 0.75)),
+    inset 0 0 0 7px rgba(255, 250, 240, 0.35),
+    inset 0 0 0 8px rgba(190, 130, 70, 0.4),
+    inset 0 0 50px rgba(160, 100, 60, 0.16);
+  scrollbar-width: thin;
+}
+
+.paperHidden {
+  position: absolute;
+  visibility: hidden;
+}
+
+/* Focus is moved here when the seal breaks; the ring is for keyboard users only. */
+.paper:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.paper p {
+  margin: 0 0 0.35em;
+}
+
+.paper .salutation {
+  margin-bottom: 0.5em;
+  font-size: 1.25em;
+}
+
+.paper .closing {
+  margin-top: 0.7em;
+  text-align: right;
+  font-size: 1.12em;
+}
+
+.controls {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The line currently being read aloud. */
+.reading {
+  color: #8e1f3a;
+  text-shadow: 0 0 14px rgba(255, 190, 110, 0.75);
+}
+
+.paper p {
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+
+@media (max-width: 600px) {
+  .envelope {
+    width: 88%;
+  }
+
+  .seal {
+    scale: 0.88;
+  }
+
+  .paper {
+    max-height: var(--letter-max-height, 52vh);
+    font-size: 17px;
+    line-height: 1.38;
+  }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .envelope {
+    width: min(270px, 100%);
+    margin-top: 4px;
+  }
+
+  .seal {
+    scale: 0.75;
+  }
+
+  .label {
+    font-size: 20px;
+    bottom: 3%;
+  }
+
+  .hint {
+    inset-block-start: calc(100% + 6px);
+    font-size: 14px;
+  }
+
+  .paper {
+    max-height: var(--letter-max-height, calc(100vh - 118px));
+    padding: 14px 26px;
+    font-size: 16px;
+    line-height: 1.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal::before {
+    animation: none;
+  }
+}

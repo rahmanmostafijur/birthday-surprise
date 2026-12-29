@@ -23,7 +23,10 @@ const vertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     float twinkle = 0.6 + 0.4 * sin(uTime * (3.0 + aSeed.x * 6.0) + aSeed.y * 30.0);
     vAlpha = sin(min(1.0, b * 1.15) * 3.14159) * twinkle;
-    gl_PointSize = (1.5 + aSeed.z * 3.5) * uPixelRatio * (40.0 / max(1.0, -mv.z));
+    // Mostly fine sparks, a few larger ones; none may swell into a snowball near the lens.
+    float size = (0.9 + pow(aSeed.z, 4.0) * 3.4) * (30.0 / max(1.0, -mv.z));
+    gl_PointSize = min(size, 13.0) * uPixelRatio;
+    vAlpha *= smoothstep(1.5, 4.0, -mv.z);
   }
 `;
 
@@ -32,7 +35,7 @@ const fragment = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vec3(1.0, 0.8, 0.45) * (1.6 + a * 1.4), a * a * vAlpha);
+    gl_FragColor = vec4(mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.82, 0.5), a) * (1.0 + a * 1.1), a * a * vAlpha);
   }
 `;
 
@@ -42,7 +45,7 @@ function buildGeometry(count: number): BufferGeometry {
   const seed = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const theta = Math.random() * Math.PI * 2;
-    const y = Math.random() * 1.4 - 0.3;
+    const y = Math.random() * 1.25 - 0.3;
     const r = Math.sqrt(Math.max(0, 1 - Math.min(1, y * y)));
     dir.set([Math.cos(theta) * r, y, Math.sin(theta) * r], i * 3);
     seed.set([Math.random(), Math.random(), Math.random()], i * 3);

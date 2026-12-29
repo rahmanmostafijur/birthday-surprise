@@ -41,11 +41,11 @@ const CANDLES: CandleSpec[] = [
   { position: [3.0, FLOOR_Y, 0.5], height: 0.4, radius: 0.11 },
 ];
 
-/** "Happy Birthday" + name in extruded, polished rose-gold lettering. */
+/** "Happy Birthday" + name in extruded, polished champagne-gold lettering. */
 function Title() {
   const group = useRef<Group>(null);
   const halo = useRef<Mesh>(null);
-  const roseGold = materials.roseGold();
+  const champagne = materials.champagne();
   const glow = materials.glow();
 
   useFrame((state) => {
@@ -58,7 +58,7 @@ function Title() {
     g.position.y = 2.15 - (1 - r) * 0.8 + Math.sin(t * 0.6) * 0.05;
     g.rotation.x = (1 - r) * 0.45;
     g.rotation.y = Math.sin(t * 0.25) * 0.05;
-    if (halo.current) halo.current.scale.set(11 * portrait, 5.5 * portrait, 1);
+    if (halo.current) halo.current.scale.set(10 * portrait, 4.6 * portrait, 1);
   });
 
   const textProps = {
@@ -66,9 +66,9 @@ function Title() {
     bevelEnabled: true,
     bevelThickness: 0.025,
     bevelSize: 0.018,
-    bevelSegments: 4,
-    curveSegments: 10,
-    material: roseGold,
+    bevelSegments: 5,
+    curveSegments: 14,
+    material: champagne,
   } as const;
 
   return (

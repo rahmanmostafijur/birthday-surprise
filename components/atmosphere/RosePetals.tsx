@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, DoubleSide, InstancedMesh, MeshPhysicalMaterial, Object3D, Vector3 } from 'three';
 import { createFloatingPetalGeometry } from '@/lib/geometry/flora';
+import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { experience } from '@/lib/store';
 import { BUDGET } from '@/lib/device';
 
@@ -79,5 +80,5 @@ export function RosePetals() {
     m.instanceMatrix.needsUpdate = true;
   });
 
-  return <instancedMesh ref={mesh} args={[geometry, material, count]} frustumCulled={false} />;
+  return <instancedMesh layers={UNMIRRORED_LAYER} ref={mesh} args={[geometry, material, count]} frustumCulled={false} />;
 }
