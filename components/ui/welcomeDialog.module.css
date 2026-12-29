@@ -1,0 +1,25 @@
+/* Additions to the key guide's dialog for the welcome message. */
+
+.lock {
+  align-self: center;
+  margin-bottom: 12px;
+  color: var(--amber);
+}
+
+.lock svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.date {
+  margin: 10px 0 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  text-align: center;
+  color: var(--cream);
+}
+
+.step svg {
+  color: var(--amber);
+}

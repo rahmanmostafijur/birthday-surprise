@@ -46,8 +46,9 @@ Add your song at `public/audio/our-song.mp3`, or point `music.src` at another fi
 
 ### Countdown and locking
 
-- The countdown targets the next `birthday` in its `timeZone` (Asia/Dhaka by default). On the day itself it shows the "arrived" line.
-- `lockUntilBirthday: true` keeps the page on the countdown until the birthday. Add `?preview` to the URL to see the whole experience anyway.
+- The countdown targets `birthday` in its `timeZone` (Asia/Dhaka by default). With a `year`, the site stays open once that day has come; without one, it counts down to the next birthday when the day is over.
+- `lockUntilBirthday: true` keeps the page on the countdown until the birthday. Add `?preview` to the URL to see the whole experience anyway. The lock hides the surprise from a visitor; it is not security, because the photos and text are still files on a public site.
+- `welcome` holds the dialog shown when the page has loaded: when the surprise opens, or, from the birthday on, how to open it.
 
 ## Surprises
 

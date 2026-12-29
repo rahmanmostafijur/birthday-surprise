@@ -18,12 +18,13 @@ export const birthdayConfig: BirthdayConfig = {
   birthday: {
     month: 1,
     day: 11,
-    // year: 2027,          // optional: pin a specific year
+    year: 2027,             // keeps the site open after the day; change it for the next birthday
     hour: 0,
     timeZone: 'Asia/Dhaka',
   },
 
-  lockUntilBirthday: false,
+  // Everything stays closed until the birthday. Add ?preview to the address to look inside.
+  lockUntilBirthday: true,
 
   intro: {
     headline: 'Something special is waiting for you...',
@@ -165,6 +166,26 @@ export const birthdayConfig: BirthdayConfig = {
     centreLabel: 'Open the heart of the constellation',
     closeMemoryLabel: 'Close this memory',
     openLabel: 'See our stars',
+  },
+
+  welcome: {
+    locked: {
+      title: 'A surprise is waiting for you, Priya',
+      opensPrefix: 'It opens on',
+      intro: 'Until then, the golden heart stays locked. Come back when the countdown reaches zero, and the key will open it.',
+      closeLabel: 'I’ll come back',
+      keyLabel: 'Golden key. It cannot be used yet. See when the surprise opens.',
+    },
+    open: {
+      title: 'Your surprise is ready, Priya',
+      intro: 'Turn your sound on, then:',
+      steps: [
+        { title: 'Open the heart', text: 'Hold the golden key and drag it into the lock.' },
+        { title: 'Scroll slowly', text: 'Our story opens as you move down the page.' },
+        { title: 'Find 5 golden keys', text: 'Together they open a secret chapter.' },
+      ],
+      closeLabel: 'Let’s begin',
+    },
   },
 
   gate: {

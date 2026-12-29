@@ -6,7 +6,9 @@ import {
   resolveBirthday,
   validateBirthday,
   zonedTimeToUtc,
+  hasBirthdayArrived,
 } from '@/lib/countdown';
+import { birthdayConfig } from '@/config/birthday';
 
 const DHAKA = { month: 1, day: 11, hour: 0, timeZone: 'Asia/Dhaka' };
 
@@ -73,5 +75,29 @@ describe('validation and formatting', () => {
 
   test('formats the come-back date', () => {
     expect(formatBirthdayDate(DHAKA)).toBe('11 January');
+  });
+});
+
+describe('locking the site until the birthday', () => {
+  const { birthday, lockUntilBirthday } = birthdayConfig;
+  const midnightInDhaka = Date.UTC(2027, 0, 10, 18);
+
+  test('the lock is on', () => {
+    expect(lockUntilBirthday).toBe(true);
+  });
+
+  test('stays locked until the last second of 10 January in Bangladesh', () => {
+    expect(hasBirthdayArrived(birthday, Date.UTC(2026, 11, 30))).toBe(false);
+    expect(hasBirthdayArrived(birthday, midnightInDhaka - 1000)).toBe(false);
+  });
+
+  test('opens at midnight in Bangladesh', () => {
+    expect(hasBirthdayArrived(birthday, midnightInDhaka)).toBe(true);
+  });
+
+  test('stays open after the birthday', () => {
+    expect(hasBirthdayArrived(birthday, Date.UTC(2027, 0, 12))).toBe(true);
+    expect(hasBirthdayArrived(birthday, Date.UTC(2027, 5, 1))).toBe(true);
+    expect(hasBirthdayArrived(birthday, Date.UTC(2029, 0, 1))).toBe(true);
   });
 });

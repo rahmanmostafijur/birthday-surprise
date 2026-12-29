@@ -118,6 +118,14 @@ export function resolveBirthday(b: BirthdayDate, nowMs: number): BirthdayTarget 
   return { targetMs: at(year + 2), isToday: false };
 }
 
+/**
+ * True from the birthday's first second. With a fixed year it stays true for
+ * good; without one it turns false again when the day is over.
+ */
+export function hasBirthdayArrived(b: BirthdayDate, nowMs: number): boolean {
+  return nowMs >= resolveBirthday(b, nowMs).targetMs;
+}
+
 export function getRemaining(targetMs: number, nowMs: number): Remaining {
   const totalMs = Math.max(0, targetMs - nowMs);
   return {

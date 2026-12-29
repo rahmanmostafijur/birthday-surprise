@@ -3,7 +3,7 @@
 import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { birthdayConfig } from '@/config/birthday';
-import { resolveBirthday } from '@/lib/countdown';
+import { hasBirthdayArrived } from '@/lib/countdown';
 import { detectQuality, hasWebGL, prefersReducedMotion } from '@/lib/device';
 import { experience } from '@/lib/store';
 import { ScrollController } from './ScrollController';
@@ -26,6 +26,8 @@ import { SecretChapter } from '@/components/ui/SecretChapter';
 import { hasAllKeys, keyStore } from '@/lib/keys';
 import { gateStore } from '@/lib/gate';
 import { LockGate } from '@/components/ui/LockGate';
+import { LockedKey } from '@/components/ui/LockedKey';
+import { WelcomeDialog } from '@/components/ui/WelcomeDialog';
 
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), { ssr: false });
 const Canvas3D = memo(ExperienceCanvas);
@@ -36,17 +38,13 @@ type Guide = 'closed' | 'hunt' | 'end';
 type Away = 'none' | 'constellation' | 'secret';
 type Mode = 'pending' | 'webgl' | 'static';
 
-const LOCK_CHECK_MS = 15_000;
+const LOCK_CHECK_MS = 1000;
 
 /** True once the birthday has arrived (re-checked periodically). */
 function useBirthdayArrived(): boolean {
-  const [arrived, setArrived] = useState(true);
+  const [arrived, setArrived] = useState(false);
   useEffect(() => {
-    const check = (): void => {
-      const now = Date.now();
-      const t = resolveBirthday(birthdayConfig.birthday, now);
-      setArrived(t.isToday || now >= t.targetMs);
-    };
+    const check = (): void => setArrived(hasBirthdayArrived(birthdayConfig.birthday, Date.now()));
     check();
     const id = window.setInterval(check, LOCK_CHECK_MS);
     return () => window.clearInterval(id);
@@ -101,6 +99,14 @@ export default function BirthdayExperience() {
     window.scrollTo(0, 0);
   }, []);
 
+  // Shown once everything has loaded, and again if the birthday arrives while she waits.
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  useEffect(() => {
+    if (ready) setWelcomeOpen(true);
+  }, [ready, locked]);
+  const openWelcome = useCallback(() => setWelcomeOpen(true), []);
+  const closeWelcome = useCallback(() => setWelcomeOpen(false), []);
+
   const [guide, setGuide] = useState<Guide>('closed');
   const openGuide = useCallback(() => setGuide('hunt'), []);
   const closeGuide = useCallback(() => setGuide('closed'), []);
@@ -138,7 +144,7 @@ export default function BirthdayExperience() {
 
   return (
     <main>
-      <ScreenReaderStory />
+      {!locked && <ScreenReaderStory />}
       {mode === 'webgl' && (
         <SceneBoundary onFail={onSceneFail}>
           <Canvas3D onReady={onReady} paused={giftCovers} />
@@ -147,18 +153,23 @@ export default function BirthdayExperience() {
       <FlashOverlay />
       <div className={`journey-overlays ${away !== 'none' ? 'journey-overlays-hidden' : ''}`} inert={away !== 'none' || giftOpen}>
         <IntroLayer gateOpen={gateOpen} />
-        {ready && !locked && <LockGate />}
-        <StoryOverlay />
-        <ReasonsOverlay />
-        <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
-        <WishController />
-        <KeyHunt onComplete={openConstellation} onOpenSecret={openSecret} onOpenGuide={openGuide} />
-        <KeyGuide open={guide !== 'closed'} onClose={closeGuide} onSkip={guide === 'end' ? skipToSecret : undefined} />
-        <ScrollProgress />
+        {ready && (locked ? <LockedKey onTouch={openWelcome} /> : <LockGate />)}
+        {!locked && (
+          <>
+            <StoryOverlay />
+            <ReasonsOverlay />
+            <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
+            <WishController />
+            <KeyHunt onComplete={openConstellation} onOpenSecret={openSecret} onOpenGuide={openGuide} />
+            <KeyGuide open={guide !== 'closed'} onClose={closeGuide} onSkip={guide === 'end' ? skipToSecret : undefined} />
+            <ScrollProgress />
+          </>
+        )}
+        <WelcomeDialog open={welcomeOpen} locked={locked} onClose={closeWelcome} />
       </div>
       <DimVeil />
       {away === 'constellation' && <ConstellationChapter onClosed={comeBack} onContinue={openSecret} />}
-      <SecretChapter open={away === 'secret'} onClosed={comeBack} />
+      {!locked && <SecretChapter open={away === 'secret'} onClosed={comeBack} />}
       <div inert={giftOpen}>
         <MusicButton />
       </div>

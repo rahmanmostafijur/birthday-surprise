@@ -46,6 +46,11 @@ export interface BirthdayDate {
   timeZone: string;
 }
 
+export interface WelcomeStep {
+  title: string;
+  text: string;
+}
+
 export interface BirthdayConfig {
   name: string;
   birthday: BirthdayDate;
@@ -130,6 +135,26 @@ export interface BirthdayConfig {
     openLabel: string;
   };
   /** The landing gate: drag the golden key into the heart lock to begin. */
+  /** The dialog shown when the page has loaded. */
+  welcome: {
+    /** Before the birthday, while `lockUntilBirthday` is on. */
+    locked: {
+      title: string;
+      /** Rendered as `${opensPrefix} ${day} ${Month}`. */
+      opensPrefix: string;
+      intro: string;
+      closeLabel: string;
+      /** Screen-reader label of the key, which reopens the dialog. */
+      keyLabel: string;
+    };
+    /** From the birthday on: how to open the surprise. */
+    open: {
+      title: string;
+      intro: string;
+      steps: [WelcomeStep, WelcomeStep, WelcomeStep];
+      closeLabel: string;
+    };
+  };
   gate: {
     /** Hint shown under the heart until the key is in the lock. */
     hint: string;
