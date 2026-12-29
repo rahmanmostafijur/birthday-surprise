@@ -4,7 +4,7 @@ import { birthdayConfig } from '@/config/birthday';
 import { formatBirthdayDate } from '@/lib/countdown';
 import { Countdown, useCountdown } from '@/components/ui/Countdown';
 import { LoveLetter } from '@/components/ui/LoveLetter';
-import { HeartText } from '@/components/ui/HeartText';
+import { HeartText, NameText } from '@/components/ui/HeartText';
 import { GiftIcon, HeartIcon, LockIcon } from '@/components/ui/Icons';
 import ui from '@/components/ui/ui.module.css';
 import styles from './static.module.css';
@@ -41,7 +41,7 @@ export function StaticExperience({ locked, onOpenGift }: StaticExperienceProps) 
         <div className={styles.birthday}>
           <h2 className={styles.title}>
             {reveal.greeting},<br />
-            {name} <span className={styles.heart}><HeartIcon /></span>
+            <NameText>{name}</NameText> <span className={styles.heart}><HeartIcon /></span>
           </h2>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.portrait} src={gift.photo} alt={gift.photoAlt} />

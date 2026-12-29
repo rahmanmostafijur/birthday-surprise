@@ -9,9 +9,14 @@ import '@fontsource/inter/500.css';
 import './globals.css';
 import { birthdayConfig } from '@/config/birthday';
 
+const title = `For ${birthdayConfig.name} ♥`;
+const description = birthdayConfig.welcome.message;
+
 export const metadata: Metadata = {
-  title: `For ${birthdayConfig.name} ♥`,
-  description: 'Something special is waiting for you…',
+  title,
+  description,
+  openGraph: { title, description, type: 'website' },
+  twitter: { card: 'summary', title, description },
   robots: { index: false, follow: false },
 };
 

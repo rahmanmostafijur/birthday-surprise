@@ -2,7 +2,7 @@
  * ─────────────────────────────────────────────────────────────────────────
  *  THE ONE FILE TO PERSONALISE.
  *
- *  Everything Priya sees (name, date, memories, reasons, letter, music and
+ *  Everything Bou-Jaan sees (name, date, memories, reasons, letter, music and
  *  the final gift) is defined here. Scene components only read this object.
  *
  *  Replacing photos: drop your images into /public/images/memories/ and
@@ -13,7 +13,7 @@
 import type { BirthdayConfig } from './types';
 
 export const birthdayConfig: BirthdayConfig = {
-  name: 'Priya',
+  name: 'Bou-Jaan',
 
   birthday: {
     month: 1,
@@ -53,7 +53,7 @@ export const birthdayConfig: BirthdayConfig = {
       {
         id: 'wedding',
         image: '/images/memories/wedding.jpg',
-        alt: 'The two of us holding hands, Priya in a red and gold veil',
+        alt: 'The two of us holding hands, Bou-Jaan in a red and gold veil',
         date: 'Chapter II',
         title: 'Our Wedding',
         caption: 'The beginning of forever.',
@@ -101,7 +101,7 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   letter: {
-    salutation: 'My Dearest Priya,',
+    salutation: 'My Dearest Bou-Jaan,',
     paragraphs: [
       'You make my life brighter in ways words can never fully explain.',
       'Every moment with you becomes a memory I want to keep forever.',
@@ -109,9 +109,9 @@ export const birthdayConfig: BirthdayConfig = {
       'Happy Birthday, my love.',
       'I love you more than words can say.',
     ],
-    closing: 'Forever yours. ❤️',
-    signature: '',
-    envelopeLabel: 'For Priya',
+    closing: 'Forever yours,',
+    signature: 'Emon. ❤️',
+    envelopeLabel: 'For Bou-Jaan',
     sealHint: 'Touch the seal to open',
     // Record yourself reading the letter and save it as
     // /public/audio/letter-voice.mp3. Without the file the letter still opens,
@@ -163,7 +163,7 @@ export const birthdayConfig: BirthdayConfig = {
       password: 'emonlovesyou',
       buttonLabel: 'Unlock the surprise',
       wrongMessage: 'Not quite, my love. Listen to your heart and try again.',
-      unlockedMessage: 'You unlocked another piece of my heart. ♥',
+      unlockedMessage: 'You unlocked another piece of my heart, Bou-Jaan. ♥',
       closeLabel: 'Come back to this later',
     },
     enterSecretLabel: 'Open the secret chapter',
@@ -175,22 +175,24 @@ export const birthdayConfig: BirthdayConfig = {
     heading: 'Five chapters. One heart.',
     hint: 'Touch a star to open its memory, then the heart itself',
     message: 'I love you more than words can say.',
-    signoff: 'Forever yours.',
+    signoff: 'Forever yours, Emon.',
     centreLabel: 'Open the heart of the constellation',
     closeMemoryLabel: 'Close this memory',
     openLabel: 'See our stars',
   },
 
   welcome: {
+    // Also the description shown when the link is shared.
+    message: 'A little world, created with love, just for you, Bou-Jaan.',
     locked: {
-      title: 'A surprise is waiting for you, Priya',
+      title: 'A surprise is waiting for you, Bou-Jaan',
       opensPrefix: 'It opens on',
       intro: 'Until then, the golden heart stays locked. Come back when the countdown reaches zero, and the key will open it.',
       closeLabel: 'I’ll come back',
       keyLabel: 'Golden key. It cannot be used yet. See when the surprise opens.',
     },
     open: {
-      title: 'Your surprise is ready, Priya',
+      title: 'Your surprise is ready',
       intro: 'Turn your sound on, then:',
       steps: [
         { title: 'Open the heart', text: 'Hold the golden key and drag it into the lock.' },
@@ -212,7 +214,7 @@ export const birthdayConfig: BirthdayConfig = {
     heading: 'Our Secret Chapter',
     subheading: 'Only for you...',
     photo: '/images/memories/secret.jpg',
-    photoAlt: 'Priya in a flower crown and purple sari, holding red roses at sunset',
+    photoAlt: 'Bou-Jaan in a flower crown and purple sari, holding red roses at sunset',
     message: {
       salutation: 'My love,',
       paragraphs: [
@@ -220,14 +222,14 @@ export const birthdayConfig: BirthdayConfig = {
         'This room is the place I keep the feeling I had the day I knew it would always be you.',
         'Thank you for the laughter, the patience, the quiet mornings and the brave adventures.',
       ],
-      closing: 'Yours, in every chapter.',
+      closing: 'Yours in every chapter, Emon.',
     },
     // Optional voice message for this room: /public/audio/secret-voice.mp3
     voice: {
       src: '/audio/secret-voice.mp3',
       label: 'Hear my voice',
     },
-    finalMessage: 'No matter how many chapters we write, I will always choose you. ❤️',
+    finalMessage: 'No matter how many chapters we write, I will always choose you, Bou-Jaan. ❤️',
     backLabel: 'Back to our story',
   },
 
@@ -244,9 +246,9 @@ export const birthdayConfig: BirthdayConfig = {
     message:
       'Today the whole world celebrates you, but I get to celebrate you every single day. Thank you for every smile, every adventure, and every quiet moment. Here’s to you, to us, and to all the beautiful chapters still to come.',
     photo: '/images/memories/gift.jpg',
-    photoAlt: 'Priya lifted up in a hug among the trees',
-    signoff: 'All my love, always',
+    photoAlt: 'Bou-Jaan lifted up in a hug among the trees',
+    signoff: 'All my love, always, Emon',
   },
 
-  footer: 'Made with love, just for you. ❤️',
+  footer: 'Made with love by Emon, just for you. ❤️',
 };

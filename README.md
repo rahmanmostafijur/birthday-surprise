@@ -1,4 +1,4 @@
-# For Priya
+# For Bou-Jaan
 
 An interactive 3D birthday surprise you scroll through, in five chapters: the locked heart, the birthday reveal, our story, reasons I love you, and the gift. Along the way there are candles to blow out, a sealed letter, and five hidden golden keys that light a constellation of your memories and unlock a secret sixth chapter.
 
@@ -23,6 +23,7 @@ Everything she sees comes from one file: [config/birthday.ts](config/birthday.ts
 | Her name | `name` |
 | Birthday and time zone | `birthday` (`month`, `day`, `hour`, `timeZone`, optional `year`) |
 | Intro text | `intro` |
+| Welcome dialog and shared-link description | `welcome` |
 | The five memories | `story.memories` (`image`, `alt`, `date`, `title`, `caption`) |
 | Reasons | `reasons` (the featured one is shown up close) |
 | Love letter | `letter` (text, envelope label, seal hint, optional `voice`) |

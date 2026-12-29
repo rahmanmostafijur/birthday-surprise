@@ -17,7 +17,7 @@ function trackPointer(e: PointerEvent<HTMLButtonElement>): void {
 /**
  * DOM side of the landing gate: an invisible touch target pinned over the 3D
  * key (by LockKey) that turns presses and drags into gate events, plus the
- * hint that tells Priya what to do. A tap without dragging repeats the hint;
+ * hint that tells her what to do. A tap without dragging repeats the hint;
  * pressing Enter or Space on the focused key inserts it for keyboard users.
  */
 export function LockGate() {

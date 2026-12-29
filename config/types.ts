@@ -156,6 +156,8 @@ export interface BirthdayConfig {
   /** The landing gate: drag the golden key into the heart lock to begin. */
   /** The dialog shown when the page has loaded. */
   welcome: {
+    /** Greets her once the surprise is open; also the description of the shared link. */
+    message: string;
     /** Before the birthday, while `lockUntilBirthday` is on. */
     locked: {
       title: string;

@@ -20,6 +20,8 @@ import { experience } from '@/lib/store';
 
 const FONT = '/fonts/playfair-display-bold-italic.typeface.json';
 const PEDESTAL_TOP = -1.0;
+/** As large as her name can be without running behind the nearest balloons. */
+const NAME_SIZE = 1;
 
 const BALLOONS: BalloonSpec[] = [
   { position: [-4.4, 2.2, -1.5], finish: 'blush' },
@@ -83,7 +85,7 @@ function Title() {
           </Text3D>
         </Center>
         <Center position={[0, -0.6, 0]}>
-          <Text3D {...textProps} size={1.35} height={0.22} letterSpacing={0.02} castShadow>
+          <Text3D {...textProps} size={NAME_SIZE} height={0.22} letterSpacing={0.02} castShadow>
             {birthdayConfig.name}
           </Text3D>
         </Center>

@@ -20,6 +20,17 @@
   color: var(--cream);
 }
 
+.message {
+  margin: 10px 0 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--cream);
+}
+
 .step svg {
   color: var(--amber);
 }

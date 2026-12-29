@@ -102,7 +102,7 @@ function publishHole(hole: Object3D, camera: Camera, width: number, height: numb
 
 /**
  * The golden key on the landing page. It rests beside the heart lock until
- * Priya grabs it (via LockGate's touch target), follows her finger, and when
+ * She grabs it (via LockGate's touch target), follows her finger, and when
  * dropped on the keyhole slides in, turns, and dissolves into light. That
  * opens the rest of the journey.
  */

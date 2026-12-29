@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { birthdayConfig } from '@/config/birthday';
 import { formatBirthdayDate } from '@/lib/countdown';
+import { NameText } from './HeartText';
 import { HeartIcon, LockIcon, StarIcon } from './Icons';
 import { KeyIcon } from './KeyIcon';
 import guide from './keyGuide.module.css';
@@ -40,7 +41,8 @@ export function WelcomeDialog({ open, locked, onClose }: WelcomeDialogProps) {
     >
       <div className={guide.panel}>
         {locked && <span className={styles.lock} aria-hidden="true"><LockIcon /></span>}
-        <h2 id="welcome-title" className={guide.title}>{copy.title}</h2>
+        <h2 id="welcome-title" className={guide.title}><NameText>{copy.title}</NameText></h2>
+        {!locked && <p className={styles.message}><NameText>{welcome.message}</NameText></p>}
         {locked && <p className={styles.date}>{`${welcome.locked.opensPrefix} ${formatBirthdayDate(birthday)}`}</p>}
         <p className={guide.intro}>{copy.intro}</p>
         {!locked && (

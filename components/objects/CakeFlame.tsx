@@ -100,7 +100,7 @@ function createMaterials(index: number) {
 }
 
 /**
- * A birthday-cake flame that reacts to Priya's breath or touch: it bends with
+ * A birthday-cake flame that reacts to her breath or touch: it bends with
  * the air, gutters, lets go of the wick and is gone. The wick glows for a
  * moment, and a thin curl of smoke rises from it (see lib/flame).
  */
