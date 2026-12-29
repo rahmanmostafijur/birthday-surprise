@@ -217,24 +217,6 @@
   color: var(--amber);
 }
 
-.giftButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 38px;
-  border: 1px solid rgba(255, 240, 210, 0.75);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffe7b5 0%, #f2c27a 45%, #d99a55 100%);
-  color: #3b1424;
-  font-family: var(--font-serif);
-  font-size: 19px;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 0 0 4px rgba(232, 187, 114, 0.15), 0 10px 30px rgba(255, 170, 80, 0.35), 0 0 50px rgba(255, 190, 110, 0.35);
-  transition: box-shadow 0.3s ease, filter 0.3s ease, scale 0.2s ease;
-}
-
-.giftButton:active,
 .music:active,
 .revealClose:active {
   scale: 0.97;
@@ -260,20 +242,10 @@
     gap: 10px;
   }
 
-  .giftButton {
-    padding: 13px 30px;
-    font-size: 18px;
-  }
-
   .secretButton {
     min-height: 46px;
     font-size: 16px;
   }
-}
-
-.giftButton:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 0 0 6px rgba(232, 187, 114, 0.22), 0 12px 36px rgba(255, 170, 80, 0.5), 0 0 70px rgba(255, 190, 110, 0.5);
 }
 
 .footer {
@@ -584,11 +556,6 @@
   .secretButton {
     min-height: 44px;
     font-size: 16px;
-  }
-
-  .giftButton {
-    padding: 9px 28px;
-    font-size: 17px;
   }
 
   .footer {

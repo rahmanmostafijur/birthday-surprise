@@ -84,8 +84,8 @@ function ScreenReaderStory() {
 export default function BirthdayExperience() {
   const [mode, setMode] = useState<Mode>('pending');
   const [ready, setReady] = useState(false);
+  // Only the page without 3D has its own gift; otherwise it waits in the secret chapter.
   const [giftOpen, setGiftOpen] = useState(false);
-  const [giftCovers, setGiftCovers] = useState(false);
   const [preview, setPreview] = useState(false);
   const arrived = useBirthdayArrived();
   const locked = birthdayConfig.lockUntilBirthday && !arrived && !preview;
@@ -136,10 +136,9 @@ export default function BirthdayExperience() {
   }, [openGuide]);
   // May arrive on a timer, so it never replaces something she has opened meanwhile.
   const openConstellation = useCallback(() => {
-    if (giftOpen) return;
     if (isSecretEarned()) setAway((now) => (now === 'none' ? 'constellation' : now));
     else openGuide();
-  }, [giftOpen, openGuide]);
+  }, [openGuide]);
   const comeBack = useCallback(() => setAway('none'), []);
 
   if (mode === 'static') {
@@ -159,18 +158,18 @@ export default function BirthdayExperience() {
       {!locked && <ScreenReaderStory />}
       {mode === 'webgl' && (
         <SceneBoundary onFail={onSceneFail}>
-          <Canvas3D onReady={onReady} paused={giftCovers} />
+          <Canvas3D onReady={onReady} />
         </SceneBoundary>
       )}
       <FlashOverlay />
-      <div className={`journey-overlays ${away !== 'none' ? 'journey-overlays-hidden' : ''}`} inert={away !== 'none' || giftOpen}>
+      <div className={`journey-overlays ${away !== 'none' ? 'journey-overlays-hidden' : ''}`} inert={away !== 'none'}>
         <IntroLayer gateOpen={gateOpen} />
         {ready && (locked ? <LockedKey onTouch={openWelcome} /> : <LockGate />)}
         {!locked && (
           <>
             <StoryOverlay />
             <ReasonsOverlay />
-            <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
+            <FinaleOverlay onSecret={onSecret} />
             <WishController />
             <KeyHunt onComplete={openConstellation} onOpenSecret={openSecret} onOpenGuide={openGuide} />
             <ChapterGate onHelp={openGuide} />
@@ -184,11 +183,8 @@ export default function BirthdayExperience() {
       <DimVeil />
       {away === 'constellation' && <ConstellationChapter onClosed={comeBack} onContinue={openSecret} />}
       {!locked && <SecretChapter open={away === 'secret'} onClosed={comeBack} />}
-      <div inert={giftOpen}>
-        <MusicButton />
-      </div>
+      <MusicButton />
       <ScrollController locked={locked || !ready || !gateOpen} limit={limit} />
-      <GiftReveal open={giftOpen} onClose={closeGift} onCovered={setGiftCovers} />
       <Loader ready={ready} />
     </main>
   );

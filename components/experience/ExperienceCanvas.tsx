@@ -39,12 +39,10 @@ function useAdaptiveQuality(): AdaptiveQuality {
 
 interface ExperienceCanvasProps {
   onReady: () => void;
-  /** Stops rendering while something opaque covers the scene. */
-  paused: boolean;
 }
 
 /** The single, page-wide WebGL canvas behind every chapter. */
-export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasProps) {
+export default function ExperienceCanvas({ onReady }: ExperienceCanvasProps) {
   useEffect(() => {
     const onMove = (e: PointerEvent): void => {
       if (e.pointerType !== 'mouse') return;
@@ -68,7 +66,7 @@ export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasPr
       shadows="percentage"
       // Drawing before every shader is ready would force them to finish one by
       // one on the main thread, freezing the loader, instead of in parallel.
-      frameloop={ready && !paused ? 'always' : 'never'}
+      frameloop={ready ? 'always' : 'never'}
       dpr={dpr}
       camera={{ fov: 40, near: 0.1, far: 900, position: [0, 0.35, 9.6] }}
       gl={{
@@ -87,7 +85,7 @@ export default function ExperienceCanvas({ onReady, paused }: ExperienceCanvasPr
       <color attach="background" args={['#080a18']} />
       <fogExp2 attach="fog" args={['#1a1430', 0.03]} />
       {/* Slower devices shed extra resolution, then multisampling, rather than drop frames. */}
-      {ready && !paused && (
+      {ready && (
         <PerformanceMonitor
           ms={MONITOR_WINDOW_MS}
           iterations={MONITOR_SAMPLES}

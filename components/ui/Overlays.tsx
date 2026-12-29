@@ -9,7 +9,7 @@ import { KEY_IDS, hasAllKeys, keyStore } from '@/lib/keys';
 import { applyFade, useProgressFrame } from '@/lib/useProgressFrame';
 import { Countdown } from './Countdown';
 import { HeartText } from './HeartText';
-import { GiftIcon, HeartIcon } from './Icons';
+import { HeartIcon } from './Icons';
 import { LoveLetter } from './LoveLetter';
 import styles from './ui.module.css';
 
@@ -63,18 +63,17 @@ export function IntroOverlay({ remaining, isToday, showScrollHint }: IntroOverla
 }
 
 interface FinaleOverlayProps {
-  onOpenGift: () => void;
   /** Opens the secret chapter, or explains how to when keys are still missing. */
   onSecret: () => void;
 }
 
-export function FinaleOverlay({ onOpenGift, onSecret }: FinaleOverlayProps) {
+export function FinaleOverlay({ onSecret }: FinaleOverlayProps) {
   const letter = useRef<HTMLDivElement>(null);
   const letterCard = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
   const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const footer = useRef<HTMLParagraphElement>(null);
-  const { gift, keys, footer: footerText } = birthdayConfig;
+  const { keys, footer: footerText } = birthdayConfig;
 
   useProgressFrame((p) => {
     const l = smoothstep(beat(p, BEATS.letter));
@@ -97,10 +96,6 @@ export function FinaleOverlay({ onOpenGift, onSecret }: FinaleOverlayProps) {
         </div>
       </div>
       <div ref={actions} className={styles.endActions}>
-        <button type="button" className={styles.giftButton} onClick={onOpenGift}>
-          {gift.buttonLabel}
-          <GiftIcon />
-        </button>
         <button type="button" className={styles.secretButton} onClick={onSecret}>
           {keys.enterSecretLabel}
           {!hasAllKeys(found) && <span className={styles.secretCount}>{`${found.length} / ${KEY_IDS.length} ${keys.countLabel}`}</span>}

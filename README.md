@@ -31,7 +31,7 @@ Everything she sees comes from one file: [config/birthday.ts](config/birthday.ts
 | Golden keys | `keys` (found messages, the `guide` dialog, label of the button that opens the secret chapter) |
 | Secret chapter | `secret` (unlock line, heading, `photo`, message, optional `voice`, final message) |
 | Music | `music.src` |
-| Final gift | `gift` (photo, title, message, signature) |
+| Gift | `gift` (button label and photo, for the box in the secret chapter; the title, message and signature are shown only on the page without 3D) |
 | Footer | `footer` |
 
 ### Photos

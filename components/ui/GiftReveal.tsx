@@ -11,12 +11,10 @@ import styles from './ui.module.css';
 interface GiftRevealProps {
   open: boolean;
   onClose: () => void;
-  /** True while the reveal fully covers the page, so the 3D scene behind it can rest. */
-  onCovered?: (covered: boolean) => void;
 }
 
-/** Full-screen birthday message revealed by the "Open your gift" button. */
-export function GiftReveal({ open, onClose, onCovered }: GiftRevealProps) {
+/** Full-screen birthday message behind "Open your gift" on the page without 3D (see StaticExperience). */
+export function GiftReveal({ open, onClose }: GiftRevealProps) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -29,11 +27,9 @@ export function GiftReveal({ open, onClose, onCovered }: GiftRevealProps) {
   const close = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
-    // Or a quick close would still let the intro report the page as covered.
     intro.current?.kill();
-    onCovered?.(false);
     gsap.to(root.current, { opacity: 0, duration: 0.45, ease: 'power2.in', onComplete: onClose });
-  }, [onClose, onCovered]);
+  }, [onClose]);
 
   useEffect(() => {
     if (!open || !root.current) return;
@@ -48,7 +44,7 @@ export function GiftReveal({ open, onClose, onCovered }: GiftRevealProps) {
     const q = gsap.utils.selector(el);
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     intro.current = tl;
-    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.6, onComplete: () => onCovered?.(true) });
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.6 });
     if (experience.motion < 1) {
       tl.set(q('[data-burst]'), { opacity: 0 }, 0)
         .set(q('[data-photo]'), { rotate: -3 }, 0)
@@ -65,7 +61,6 @@ export function GiftReveal({ open, onClose, onCovered }: GiftRevealProps) {
     window.addEventListener('keydown', onKey);
     return () => {
       tl.kill();
-      onCovered?.(false);
       gsap.killTweensOf(el);
       window.removeEventListener('keydown', onKey);
       html.style.overflow = prevOverflow;
@@ -74,7 +69,7 @@ export function GiftReveal({ open, onClose, onCovered }: GiftRevealProps) {
         if (opener?.isConnected) opener.focus({ preventScroll: true });
       });
     };
-  }, [open, close, onCovered]);
+  }, [open, close]);
 
   if (!open) return null;
 
