@@ -15,6 +15,8 @@ export interface ExperienceState {
   progress: number;
   /** Raw (unsmoothed) scroll progress, 0..1. */
   scroll: number;
+  /** Scroll distance (px) of the whole journey, chapters still closed included. */
+  scrollLength: number;
   quality: Quality;
   isPortrait: boolean;
   /** 1 normally, ~0.15 with prefers-reduced-motion. Scales ambient motion only. */
@@ -84,6 +86,7 @@ const restingConstellation = (): ConstellationState => ({
 export const experience: ExperienceState = {
   progress: 0,
   scroll: 0,
+  scrollLength: 0,
   quality: 'high',
   isPortrait: false,
   motion: 1,

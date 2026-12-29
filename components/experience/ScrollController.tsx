@@ -10,15 +10,22 @@ const TRACK_VH = 1000;
 
 interface ScrollControllerProps {
   locked: boolean;
+  /** How far the journey can be scrolled for now, 0..1. */
+  limit: number;
 }
 
 /**
  * The master timeline. A tall invisible track gives the page its scroll
  * length; ScrollTrigger scrubs one tween of `experience.progress` 0 → 1, and
- * everything else (camera, lights, objects, overlays) derives from it.
+ * everything else (camera, lights, objects, overlays) derives from it. While a
+ * chapter's key is missing the track, and so the page, ends at that chapter;
+ * the scroll distance of the journey itself never changes.
  */
-export function ScrollController({ locked }: ScrollControllerProps) {
+export function ScrollController({ locked, limit }: ScrollControllerProps) {
   const track = useRef<HTMLDivElement>(null);
+  const height = locked ? 100 : 100 + (TRACK_VH - 100) * limit;
+  const heightNow = useRef(height);
+  heightNow.current = height;
 
   useEffect(() => {
     if (locked || !track.current) return;
@@ -30,7 +37,11 @@ export function ScrollController({ locked }: ScrollControllerProps) {
       scrollTrigger: {
         trigger: track.current,
         start: 'top top',
-        end: 'bottom bottom',
+        end: () => {
+          const full = ((track.current?.offsetHeight ?? 0) / heightNow.current) * TRACK_VH;
+          experience.scrollLength = full - window.innerHeight;
+          return `+=${experience.scrollLength}`;
+        },
         scrub: reduced ? 0.4 : 1.3,
         onUpdate: (self) => {
           experience.scroll = self.progress;
@@ -58,5 +69,5 @@ export function ScrollController({ locked }: ScrollControllerProps) {
     experience.progress = 0;
   }, [locked]);
 
-  return <div ref={track} style={{ height: locked ? '100vh' : `${TRACK_VH}vh` }} aria-hidden="true" />;
+  return <div ref={track} style={{ height: `${height}vh` }} aria-hidden="true" />;
 }

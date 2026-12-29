@@ -109,11 +109,28 @@ export interface BirthdayConfig {
       places: Record<KeyId, { name: string; hint: string }>;
       foundLabel: string;
       showLabel: string;
+      /** Beside the keys of chapters that are still closed. */
+      laterLabel: string;
+      /** Shown where a chapter ends while its key is missing, above that key's hint. */
+      gateMessage: string;
       closeLabel: string;
-      /** Opens the secret chapter without the missing keys; offered on the last page only. */
-      skipLabel: string;
       /** Read out for the key row, which reopens the dialog. */
       openLabel: string;
+    };
+    /** The password asked after the first key. A game, not security: visitors can find it in the page's code. */
+    checkpoint: {
+      title: string;
+      message: string;
+      placeholder: string;
+      /** Read out for the input. */
+      inputLabel: string;
+      /** Capitals and spaces around it are ignored. */
+      password: string;
+      buttonLabel: string;
+      wrongMessage: string;
+      unlockedMessage: string;
+      /** Read out for the close button. */
+      closeLabel: string;
     };
     /** Label of the indicator button once all keys are found. */
     enterSecretLabel: string;

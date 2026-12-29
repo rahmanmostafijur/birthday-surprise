@@ -1,0 +1,375 @@
+/* The secret password dialog between the first golden key and the others. */
+
+.checkpoint {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--cream);
+  background:
+    radial-gradient(60% 50% at 50% 34%, rgba(110, 40, 70, 0.55), transparent 75%),
+    linear-gradient(180deg, rgba(13, 18, 40, 0.94), rgba(23, 13, 34, 0.95) 55%, rgba(12, 6, 18, 0.97));
+  transition: opacity 0.6s ease;
+}
+
+.checkpoint[open] {
+  display: grid;
+  animation: arrive 0.9s ease;
+}
+
+.checkpoint::backdrop {
+  background: transparent;
+}
+
+.checkpoint[data-leaving='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sparkles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A champagne frame with a finer line inside it, like the love notes. */
+.panel {
+  position: relative;
+  width: min(460px, 100%);
+  margin: auto;
+  padding: 24px 32px 32px;
+  border: 1px solid rgba(232, 187, 114, 0.75);
+  border-radius: 26px;
+  background: linear-gradient(170deg, rgba(24, 24, 56, 0.96), rgba(43, 18, 48, 0.96) 55%, rgba(27, 12, 36, 0.98));
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 60px rgba(232, 187, 114, 0.14);
+  text-align: center;
+  animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s ease, box-shadow 1.2s ease 1s;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(232, 187, 114, 0.26);
+  border-radius: 19px;
+  pointer-events: none;
+}
+
+[data-unlocked='true'] .panel {
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 110px rgba(255, 203, 131, 0.42);
+}
+
+[data-leaving='true'] .panel {
+  transform: translateY(-14px) scale(0.98);
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgba(255, 203, 131, 0.75);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--amber);
+}
+
+[data-unlocked='true'] .close {
+  visibility: hidden;
+}
+
+/* ── The lock ── */
+
+.lock {
+  display: block;
+  width: 156px;
+  height: 218px;
+  margin: 0 auto 8px;
+  overflow: visible;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 18px rgba(255, 190, 100, 0.28));
+}
+
+.shackle {
+  transform-origin: 134px 78px;
+  transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 0.95s;
+}
+
+.light {
+  opacity: 0.18;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 3.2s ease-in-out infinite;
+  transition: opacity 0.9s ease 0.8s;
+}
+
+/* Once open, it comes forward to fill the space the question leaves. */
+[data-unlocked='true'] .lock {
+  transform: translateY(44px) scale(1.25);
+}
+
+/* The key hovers under the lock, then slides into the keyhole and turns. */
+.key {
+  transform: translateY(24px);
+  animation: hover 3.2s ease-in-out infinite;
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.keyTurn {
+  transform-origin: 100px 180px;
+  transition: transform 0.4s ease-in-out 0.55s;
+}
+
+[data-unlocked='true'] .key {
+  animation: none;
+  transform: translateY(0);
+}
+
+[data-unlocked='true'] .keyTurn {
+  transform: scaleX(-1);
+}
+
+[data-unlocked='true'] .shackle {
+  transform: translateY(-15px) rotate(24deg);
+}
+
+[data-unlocked='true'] .light {
+  animation: none;
+  opacity: 1;
+}
+
+/* ── The words ── */
+
+/* The answer takes the question's place, so the panel keeps its size. */
+.stack {
+  display: grid;
+  align-items: center;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.ask {
+  transition: opacity 0.5s ease;
+}
+
+[data-unlocked='true'] .ask {
+  opacity: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--amber);
+  outline: none;
+}
+
+.message {
+  margin: 10px 0 20px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(232, 187, 114, 0.55);
+  border-radius: 14px;
+  background: rgba(9, 8, 26, 0.6);
+  color: var(--cream);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  text-align: center;
+  caret-color: var(--amber);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input::placeholder {
+  color: rgba(255, 240, 223, 0.62);
+  font-style: italic;
+  opacity: 1;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(255, 203, 131, 0.22), 0 0 26px rgba(255, 203, 131, 0.18);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--blush);
+}
+
+/* Always as tall as the message, so nothing moves when it appears. */
+.error {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  margin: 4px 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--blush);
+  text-wrap: balance;
+}
+
+.submit {
+  align-self: center;
+  min-height: 50px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  color: #3b1424;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(232, 187, 114, 0.25);
+}
+
+.submit:hover {
+  filter: brightness(1.06);
+}
+
+.submit:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.unlocked {
+  margin: 60px 0 0;
+  font-family: var(--font-serif);
+  font-size: 29px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--amber);
+  text-wrap: balance;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.9s ease 1.2s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.2s;
+  outline: none;
+}
+
+[data-unlocked='true'] .unlocked {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(34px) scale(0.96); }
+}
+
+@keyframes hover {
+  50% { transform: translateY(32px); }
+}
+
+@keyframes glow {
+  50% { opacity: 0.42; }
+}
+
+@media (max-width: 480px), (max-height: 700px) {
+  .panel {
+    padding: 20px 22px 24px;
+  }
+
+  .lock {
+    width: 124px;
+    height: 174px;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .unlocked {
+    font-size: 26px;
+  }
+}
+
+/* A phone on its side: the lock stands beside the words. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .panel {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 24px;
+    width: min(640px, 100%);
+  }
+
+  .lock {
+    margin: 0;
+  }
+
+  [data-unlocked='true'] .lock {
+    transform: none;
+  }
+
+  .unlocked {
+    margin: 0;
+  }
+
+  .message {
+    margin: 6px 0 12px;
+    font-size: 15px;
+  }
+
+  .error {
+    min-height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkpoint[open],
+  .panel,
+  .key,
+  .light {
+    animation: none;
+  }
+
+  .lock,
+  .shackle,
+  .key,
+  .keyTurn {
+    transition: none;
+  }
+}

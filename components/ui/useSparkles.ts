@@ -20,12 +20,12 @@ const FRAME_MS = 1000 / 60;
 const MAX_STEP = 3;
 const BURST_Y = 0.42;
 
-function spawn(w: number, h: number, burst: boolean): Particle {
+function spawn(w: number, h: number, burst: boolean, originY = BURST_Y): Particle {
   const angle = Math.random() * Math.PI * 2;
   const speed = burst ? 2 + Math.random() * 7 : 0.2 + Math.random() * 0.6;
   return {
     x: burst ? w / 2 : Math.random() * w,
-    y: burst ? h * BURST_Y : h + 10,
+    y: burst ? h * originY : h + 10,
     vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.4,
     vy: burst ? Math.sin(angle) * speed : -speed - 0.4,
     life: 0,
@@ -63,8 +63,23 @@ function glowSprite(hue: string): HTMLCanvasElement {
   return sprite;
 }
 
+interface SparkleOptions {
+  /** Sparkles thrown out at the start. */
+  burst?: number;
+  /** Sparkles kept in the air. */
+  ambient?: number;
+  /** Height of the burst, as a share of the screen. */
+  originY?: number;
+  /** Starts the rising sparkles all over the screen instead of below it. */
+  scattered?: boolean;
+}
+
 /** Canvas of rising sparkles and hearts, with an initial burst. */
-export function useSparkles(canvasRef: RefObject<HTMLCanvasElement | null>, active: boolean): void {
+export function useSparkles(
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  active: boolean,
+  { burst = 220, ambient: full = 130, originY = BURST_Y, scattered = false }: SparkleOptions = {},
+): void {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!active || !canvas) return;
@@ -81,8 +96,8 @@ export function useSparkles(canvasRef: RefObject<HTMLCanvasElement | null>, acti
 
     const reduced = experience.motion < 1;
     const sprites = HUES.map(glowSprite);
-    const ambient = reduced ? 30 : 130;
-    let particles = Array.from({ length: reduced ? 0 : 220 }, () => spawn(window.innerWidth, window.innerHeight, true));
+    const ambient = reduced ? Math.min(30, full) : full;
+    let particles = Array.from({ length: reduced ? 0 : burst }, () => spawn(window.innerWidth, window.innerHeight, true, originY));
     let raf = 0;
     let last = performance.now();
 
@@ -116,7 +131,10 @@ export function useSparkles(canvasRef: RefObject<HTMLCanvasElement | null>, acti
           vy: p.vy * drag - 0.01 * step,
         }))
         .filter((p) => p.life < p.max);
-      if (particles.length < ambient && Math.random() < 0.6 * step) particles.push(spawn(w, h, false));
+      if (particles.length < ambient && Math.random() < 0.6 * step) {
+        const p = spawn(w, h, false);
+        particles.push(scattered ? { ...p, y: Math.random() * h } : p);
+      }
       particles.forEach(draw);
       raf = requestAnimationFrame(frame);
     };
@@ -126,5 +144,5 @@ export function useSparkles(canvasRef: RefObject<HTMLCanvasElement | null>, acti
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [canvasRef, active]);
+  }, [canvasRef, active, burst, full, originY, scattered]);
 }

@@ -62,3 +62,66 @@
     padding: 0;
   }
 }
+
+/* The end of a chapter whose key has not been found. */
+.gate {
+  position: fixed;
+  left: 50%;
+  bottom: max(30px, calc(env(safe-area-inset-bottom) + 24px));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 11px 24px 12px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  background: rgba(23, 13, 34, 0.94);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 0 34px rgba(255, 190, 110, 0.22);
+  color: var(--cream);
+  text-align: left;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.gate:hover {
+  border-color: var(--gold);
+}
+
+.gate svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.gateText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.gateText strong {
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--amber);
+}
+
+/* On a phone the memory's caption reaches down to here: one short line fits below it. */
+@media (max-width: 600px) {
+  .gate[data-chapter='story'] {
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px));
+    padding: 8px 20px 8px 14px;
+  }
+
+  .gate[data-chapter='story'] strong + span {
+    display: none;
+  }
+}

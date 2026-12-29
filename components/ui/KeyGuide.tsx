@@ -2,28 +2,27 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { birthdayConfig } from '@/config/birthday';
-import { KEY_IDS, KEY_VIEWPOINTS, keyStore, type KeyId } from '@/lib/keys';
+import { KEY_IDS, KEY_VIEWPOINTS, keyStore, nextKey, type KeyId } from '@/lib/keys';
+import { experience } from '@/lib/store';
 import { KeyIcon } from './KeyIcon';
 import styles from './keyGuide.module.css';
 
 /** Scrolls the journey to the place where a key can be seen. */
 function travelTo(id: KeyId): void {
-  const length = document.documentElement.scrollHeight - window.innerHeight;
-  window.scrollTo({ top: length * KEY_VIEWPOINTS[id] });
+  window.scrollTo({ top: experience.scrollLength * KEY_VIEWPOINTS[id] });
 }
 
 interface KeyGuideProps {
   open: boolean;
   onClose: () => void;
-  /** Offered once the whole journey has been seen: opens the chapter without the missing keys. */
-  onSkip?: () => void;
 }
 
 /** Explains the golden-key hunt: what to do, what it opens, and where each key hides. */
-export function KeyGuide({ open, onClose, onSkip }: KeyGuideProps) {
+export function KeyGuide({ open, onClose }: KeyGuideProps) {
   const { guide } = birthdayConfig.keys;
   const found = useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer);
   const dialog = useRef<HTMLDialogElement>(null);
+  const next = nextKey(found);
 
   useEffect(() => {
     const el = dialog.current;
@@ -59,8 +58,8 @@ export function KeyGuide({ open, onClose, onSkip }: KeyGuideProps) {
                   <strong>{guide.places[id].name}</strong>
                   <span>{guide.places[id].hint}</span>
                 </span>
-                {isFound ? (
-                  <span className={styles.found}>{guide.foundLabel}</span>
+                {isFound || id !== next ? (
+                  <span className={isFound ? styles.found : styles.later}>{isFound ? guide.foundLabel : guide.laterLabel}</span>
                 ) : (
                   <button type="button" className={styles.show} aria-label={`${guide.showLabel}: ${guide.places[id].name}`} onClick={() => showKey(id)}>
                     {guide.showLabel}
@@ -73,11 +72,6 @@ export function KeyGuide({ open, onClose, onSkip }: KeyGuideProps) {
         <button type="button" className={styles.start} autoFocus onClick={() => dialog.current?.close()}>
           {guide.closeLabel}
         </button>
-        {onSkip && (
-          <button type="button" className={styles.skip} onClick={() => { dialog.current?.close(); onSkip(); }}>
-            {guide.skipLabel}
-          </button>
-        )}
       </div>
     </dialog>
   );

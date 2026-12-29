@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
-import { KEY_IDS, hasAllKeys, keyStore, type KeyId } from '@/lib/keys';
+import { KEY_IDS, hasAllKeys, keyStore, nextKey, type KeyId } from '@/lib/keys';
+import { checkpointStore } from '@/lib/checkpoint';
 import { keyButtons } from '@/lib/keyRegistry';
 import { experience } from '@/lib/store';
 import { gateRefs, gateStore } from '@/lib/gate';
@@ -40,6 +41,7 @@ interface KeyHuntProps {
   /** The fifth key has just been found. */
   onComplete: () => void;
   onOpenSecret: () => void;
+  /** Explains what comes next: the secret password first, then where the keys are. */
   onOpenGuide: () => void;
 }
 
@@ -77,6 +79,12 @@ export function KeyHunt({ onComplete, onOpenSecret, onOpenGuide }: KeyHuntProps)
   }, []);
 
   const collect = useCallback((id: KeyId) => {
+    if (id !== nextKey(keyStore.get())) return;
+    // The other four keys wait for the secret password.
+    if (id !== GATE_KEY_ID && !checkpointStore.isOpen()) {
+      onOpenGuide();
+      return;
+    }
     // A hotspot used from the keyboard unmounts once collected: move focus to the key row.
     const hotspot = keyButtons.get(id);
     const hadFocus = document.activeElement === hotspot;
@@ -86,11 +94,8 @@ export function KeyHunt({ onComplete, onOpenSecret, onOpenGuide }: KeyHuntProps)
     experience.keyHover = null;
     if (hadFocus) requestAnimationFrame(() => indicator.current?.focus({ preventScroll: true }));
     const all = hasAllKeys(keyStore.get());
-    // The first key comes with the guide instead of a message.
-    if (id === GATE_KEY_ID && !all) {
-      guideTimer.current = window.setTimeout(onOpenGuide, GUIDE_DELAY_MS);
-      return;
-    }
+    // The first key leads to the password and the guide instead of a message (see below).
+    if (id === GATE_KEY_ID && !all) return;
     if (toast.current) {
       // The reasons' heading stays on screen: there the message goes below it (see .keyToast).
       toast.current.dataset.chapter = id;
@@ -110,9 +115,14 @@ export function KeyHunt({ onComplete, onOpenSecret, onOpenGuide }: KeyHuntProps)
     if (gateStore.get() !== 'open') return;
     // The gate's key button unmounts once used: keep keyboard focus on the page.
     const hadFocus = document.activeElement === gateRefs.button;
+    const isFirstTime = !keyStore.get().includes(GATE_KEY_ID);
     collect(GATE_KEY_ID);
+    // After a refresh the key is already hers, but the password may still be waiting.
+    if ((isFirstTime && !hasAllKeys(keyStore.get())) || !checkpointStore.isOpen()) {
+      guideTimer.current = window.setTimeout(onOpenGuide, GUIDE_DELAY_MS);
+    }
     if (hadFocus) requestAnimationFrame(() => indicator.current?.focus({ preventScroll: true }));
-  }), [collect]);
+  }), [collect, onOpenGuide]);
 
   /** Choosing where to go cancels the automatic opening that may still be on its way. */
   const choose = (open: () => void) => (): void => {

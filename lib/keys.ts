@@ -1,3 +1,5 @@
+import { STORAGE_KEY, visit } from './visit';
+
 /**
  * The five hidden golden keys: which exist, which have been found, and how
  * progress is persisted. Pure helpers are separated from the browser store so
@@ -17,7 +19,17 @@ export const KEY_VIEWPOINTS: Readonly<Record<KeyId, number>> = {
   finale: 0.86,
 };
 
-export const STORAGE_KEY = 'priya-birthday:keys:v1';
+/**
+ * Where each chapter ends (0..1). The page stops there until the chapter's key
+ * is found: after everything in it has been seen, before the next one begins.
+ */
+const CHAPTER_ENDS: Readonly<Record<KeyId, number>> = {
+  intro: 0,
+  reveal: 0.338,
+  story: 0.587,
+  reasons: 0.77,
+  finale: 0.935,
+};
 
 const isKeyId = (v: unknown): v is KeyId => typeof v === 'string' && (KEY_IDS as readonly string[]).includes(v);
 
@@ -43,6 +55,15 @@ export function collectKey(keys: readonly KeyId[], id: KeyId): readonly KeyId[] 
   return KEY_IDS.filter((k) => k === id || keys.includes(k));
 }
 
+/** The key to find now, or null when the hunt is over. */
+export const nextKey = (keys: readonly KeyId[]): KeyId | null => KEY_IDS.find((id) => !keys.includes(id)) ?? null;
+
+/** How far the journey can be scrolled with these keys, 0..1. */
+export function chapterEnd(keys: readonly KeyId[]): number {
+  const missing = nextKey(keys);
+  return missing ? CHAPTER_ENDS[missing] : 1;
+}
+
 export const hasAllKeys = (keys: readonly KeyId[]): boolean => KEY_IDS.every((id) => keys.includes(id));
 
 /* ───────────── Browser store ───────────── */
@@ -57,14 +78,7 @@ const listeners = new Set<Listener>();
 function load(): void {
   if (loaded || typeof window === 'undefined') return;
   loaded = true;
-  try {
-    if (new URLSearchParams(window.location.search).has('reset-surprises')) {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-    current = parseKeys(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    current = EMPTY;
-  }
+  current = parseKeys(visit.read(STORAGE_KEY));
 }
 
 function emit(): void {
@@ -81,15 +95,8 @@ export const keyStore = {
   },
   subscribe(listener: Listener): () => void {
     listeners.add(listener);
-    const onStorage = (e: StorageEvent): void => {
-      if (e.key !== STORAGE_KEY) return;
-      current = parseKeys(e.newValue);
-      emit();
-    };
-    window.addEventListener('storage', onStorage);
     return () => {
       listeners.delete(listener);
-      window.removeEventListener('storage', onStorage);
     };
   },
   /** Marks a key as found. Returns true if it was newly collected. */
@@ -98,11 +105,7 @@ export const keyStore = {
     const next = collectKey(current, id);
     if (next === current) return false;
     current = next;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, serializeKeys(next));
-    } catch {
-      // Private mode or full storage: progress still works for this visit.
-    }
+    visit.save(STORAGE_KEY, serializeKeys(next));
     emit();
     return true;
   },

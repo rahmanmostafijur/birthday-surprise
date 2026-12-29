@@ -20,10 +20,13 @@ import { GiftReveal } from '@/components/ui/GiftReveal';
 import { Loader } from '@/components/ui/Loader';
 import { DimVeil, WishController } from '@/components/ui/WishController';
 import { KeyHunt } from '@/components/ui/KeyHunt';
+import { ChapterGate } from '@/components/ui/ChapterGate';
 import { KeyGuide } from '@/components/ui/KeyGuide';
+import { PasswordCheckpoint } from '@/components/ui/PasswordCheckpoint';
 import { ConstellationChapter } from '@/components/ui/ConstellationChapter';
 import { SecretChapter } from '@/components/ui/SecretChapter';
-import { hasAllKeys, keyStore } from '@/lib/keys';
+import { chapterEnd, keyStore } from '@/lib/keys';
+import { checkpointStore, isSecretEarned } from '@/lib/checkpoint';
 import { gateStore } from '@/lib/gate';
 import { LockGate } from '@/components/ui/LockGate';
 import { LockedKey } from '@/components/ui/LockedKey';
@@ -32,8 +35,6 @@ import { WelcomeDialog } from '@/components/ui/WelcomeDialog';
 const ExperienceCanvas = dynamic(() => import('./ExperienceCanvas'), { ssr: false });
 const Canvas3D = memo(ExperienceCanvas);
 
-/** Which version of the key guide is showing: `end` also offers to skip the hunt. */
-type Guide = 'closed' | 'hunt' | 'end';
 /** Where she is when she has left the five chapters. */
 type Away = 'none' | 'constellation' | 'secret';
 type Mode = 'pending' | 'webgl' | 'static';
@@ -89,6 +90,7 @@ export default function BirthdayExperience() {
   const arrived = useBirthdayArrived();
   const locked = birthdayConfig.lockUntilBirthday && !arrived && !preview;
   const gateOpen = useSyncExternalStore(gateStore.subscribe, gateStore.get, gateStore.getServer) === 'open';
+  const limit = chapterEnd(useSyncExternalStore(keyStore.subscribe, keyStore.get, keyStore.getServer));
 
   useEffect(() => {
     experience.quality = detectQuality();
@@ -107,12 +109,21 @@ export default function BirthdayExperience() {
   const openWelcome = useCallback(() => setWelcomeOpen(true), []);
   const closeWelcome = useCallback(() => setWelcomeOpen(false), []);
 
-  const [guide, setGuide] = useState<Guide>('closed');
-  const openGuide = useCallback(() => setGuide('hunt'), []);
-  const closeGuide = useCallback(() => setGuide('closed'), []);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [askPassword, setAskPassword] = useState(false);
+  // Until the secret password is found, every way into the hunt leads to it.
+  const openGuide = useCallback(() => {
+    if (checkpointStore.isOpen()) setGuideOpen(true);
+    else setAskPassword(true);
+  }, []);
+  const onPasswordClosed = useCallback(() => {
+    setAskPassword(false);
+    if (checkpointStore.isOpen() && !isSecretEarned()) setGuideOpen(true);
+  }, []);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const onSecret = (): void => {
-    if (hasAllKeys(keyStore.get())) openSecret();
-    else setGuide('end');
+    if (isSecretEarned()) openSecret();
+    else openGuide();
   };
   const onSceneFail = useCallback(() => setMode('static'), []);
   const onReady = useCallback(() => setReady(true), []);
@@ -120,14 +131,15 @@ export default function BirthdayExperience() {
   const closeGift = useCallback(() => setGiftOpen(false), []);
   const [away, setAway] = useState<Away>('none');
   const openSecret = useCallback(() => {
-    if (hasAllKeys(keyStore.get())) setAway('secret');
-  }, []);
+    if (isSecretEarned()) setAway('secret');
+    else openGuide();
+  }, [openGuide]);
   // May arrive on a timer, so it never replaces something she has opened meanwhile.
   const openConstellation = useCallback(() => {
-    if (giftOpen || !hasAllKeys(keyStore.get())) return;
-    setAway((now) => (now === 'none' ? 'constellation' : now));
-  }, [giftOpen]);
-  const skipToSecret = useCallback(() => setAway('secret'), []);
+    if (giftOpen) return;
+    if (isSecretEarned()) setAway((now) => (now === 'none' ? 'constellation' : now));
+    else openGuide();
+  }, [giftOpen, openGuide]);
   const comeBack = useCallback(() => setAway('none'), []);
 
   if (mode === 'static') {
@@ -161,7 +173,9 @@ export default function BirthdayExperience() {
             <FinaleOverlay onOpenGift={openGift} onSecret={onSecret} />
             <WishController />
             <KeyHunt onComplete={openConstellation} onOpenSecret={openSecret} onOpenGuide={openGuide} />
-            <KeyGuide open={guide !== 'closed'} onClose={closeGuide} onSkip={guide === 'end' ? skipToSecret : undefined} />
+            <ChapterGate onHelp={openGuide} />
+            <KeyGuide open={guideOpen} onClose={closeGuide} />
+            <PasswordCheckpoint open={askPassword} onClosed={onPasswordClosed} />
             <ScrollProgress />
           </>
         )}
@@ -173,7 +187,7 @@ export default function BirthdayExperience() {
       <div inert={giftOpen}>
         <MusicButton />
       </div>
-      <ScrollController locked={locked || !ready || !gateOpen} />
+      <ScrollController locked={locked || !ready || !gateOpen} limit={limit} />
       <GiftReveal open={giftOpen} onClose={closeGift} onCovered={setGiftCovers} />
       <Loader ready={ready} />
     </main>

@@ -58,9 +58,13 @@ In the birthday chapter she is asked to make a wish. **Blow into the microphone*
 
 ### Five golden keys
 
-A small golden key is hidden in each of the five chapters. Tapping one collects it, and a row of keys in the top-left corner tracks how many she has found. After the heart opens, a dialog explains the hunt and gives a hint for each key, with a **Show me** button that scrolls to it; tapping the key row opens it again. The last page also has an **Open the secret chapter** button; if keys are missing it shows the same dialog, with a link to open the chapter anyway. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the memory constellation opens. The key row then has two buttons: one for the secret chapter and one for the stars, so both can be visited again.
+A small golden key is hidden in each of the five chapters. Tapping one collects it, and a row of keys in the top-left corner tracks how many she has found. After the heart opens and she has found the secret password (below), a dialog explains the hunt and gives a hint for each key, with a **Show me** button that scrolls to it; tapping the key row opens it again. The last page also has an **Open the secret chapter** button; if keys are missing it shows the same dialog. The page ends at each chapter until its key is found; a message there says where to look. Progress lasts for one visit: opening the site again starts from the beginning, and only a refresh within half an hour continues (`lib/visit.ts`). When all five are found, the memory constellation opens. The key row then has two buttons: one for the secret chapter and one for the stars, so both can be visited again.
 
 To start the hunt again while testing, open the page with `?reset-surprises`.
+
+### Secret password
+
+The first key leads to a dialog that asks for a password (`keys.checkpoint` in the config). Capitals and spaces around it are ignored, and she can try as often as she likes. Until it is right, the other four keys cannot be collected; tapping a key or the key row asks again, and the journey stops at the end of the birthday chapter. The secret chapter opens only with all five keys and the password. The answer is remembered for the visit, like the keys, and `?reset-surprises` clears both. It is a game, not security: the password is part of the page's code.
 
 ### Memory constellation
 
