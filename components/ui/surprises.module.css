@@ -233,6 +233,26 @@
   50% { box-shadow: 0 0 34px rgba(255, 190, 110, 0.6); }
 }
 
+.keyIndicatorHelp {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.keyIndicatorHelp:hover {
+  border-color: var(--gold);
+}
+
+.keyHelp {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #3b1424;
+  font: 600 13px/1 var(--font-sans);
+}
+
 .keyRow {
   display: inline-flex;
   gap: 4px;

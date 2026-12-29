@@ -133,7 +133,23 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   keys: {
-    foundMessage: 'One little secret discovered.',
+    foundMessage: 'You found a golden key!',
+    allFoundMessage: 'All keys found! Something is opening...',
+    guide: {
+      title: 'Find 5 keys to open a secret chapter',
+      intro: 'A little golden key is hidden in every chapter. Tap each one to collect it. When you have all five, a secret chapter made just for you opens by itself.',
+      places: {
+        intro: { name: 'The heart', hint: 'The key that opened it' },
+        reveal: { name: 'Birthday cake', hint: 'On the right side of the cake' },
+        story: { name: 'Our Story', hint: 'Behind our favorite trip photo' },
+        reasons: { name: 'Reasons I Love You', hint: 'On the corner of “The way you make me laugh”' },
+        finale: { name: 'Your gift', hint: 'On the table, right of the red box' },
+      },
+      foundLabel: 'Found',
+      showLabel: 'Show me',
+      closeLabel: 'Continue',
+      openLabel: 'See where the keys are.',
+    },
     enterSecretLabel: 'Open the secret chapter',
   },
 

@@ -27,7 +27,7 @@ Everything she sees comes from one file: [config/birthday.ts](config/birthday.ts
 | Reasons | `reasons` (the featured one is shown up close) |
 | Love letter | `letter` (text, envelope label, seal hint, optional `voice`) |
 | Candle wish | `wish` (prompt, button labels, privacy note, success line) |
-| Golden keys | `keys` (found message, label of the button that opens the secret chapter) |
+| Golden keys | `keys` (found messages, the `guide` dialog, label of the button that opens the secret chapter) |
 | Secret chapter | `secret` (unlock line, heading, `photo`, message, optional `voice`, final message) |
 | Music | `music.src` |
 | Final gift | `gift` (photo, title, message, signature) |
@@ -56,7 +56,7 @@ In the birthday chapter she is asked to make a wish. **Blow into the microphone*
 
 ### Five golden keys
 
-A small golden key is hidden in each of the five chapters. Tapping one collects it, and a discreet row of keys in the top-left corner tracks how many she has found. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the secret chapter opens, and it can be reopened later from the key row. There is no other way into it.
+A small golden key is hidden in each of the five chapters. Tapping one collects it, and a row of keys in the top-left corner tracks how many she has found. After the heart opens, a dialog explains the hunt and gives a hint for each key, with a **Show me** button that scrolls to it; tapping the key row opens it again. Progress is saved in the browser (`localStorage`), so it survives scrolling and refreshing. When all five are found, the secret chapter opens, and it can be reopened later from the key row. There is no other way into it.
 
 To start the hunt again while testing, open the page with `?reset-surprises`.
 

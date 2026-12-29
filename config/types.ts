@@ -1,3 +1,5 @@
+import type { KeyId } from '@/lib/keys';
+
 export interface Memory {
   /** Stable id, used as React key. */
   id: string;
@@ -91,6 +93,19 @@ export interface BirthdayConfig {
   keys: {
     /** Toast shown each time a key is found. */
     foundMessage: string;
+    /** Shown instead when the last key is found, just before the secret chapter opens. */
+    allFoundMessage: string;
+    /** The dialog that explains the hunt. */
+    guide: {
+      title: string;
+      intro: string;
+      places: Record<KeyId, { name: string; hint: string }>;
+      foundLabel: string;
+      showLabel: string;
+      closeLabel: string;
+      /** Read out for the key row, which reopens the dialog. */
+      openLabel: string;
+    };
     /** Label of the indicator button once all keys are found. */
     enterSecretLabel: string;
   };

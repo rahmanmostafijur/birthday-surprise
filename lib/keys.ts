@@ -8,6 +8,15 @@ export const KEY_IDS = ['intro', 'reveal', 'story', 'reasons', 'finale'] as cons
 
 export type KeyId = (typeof KEY_IDS)[number];
 
+/** How far along the journey (0..1) each key can best be seen. */
+export const KEY_VIEWPOINTS: Readonly<Record<KeyId, number>> = {
+  intro: 0,
+  reveal: 0.27,
+  story: 0.495,
+  reasons: 0.68,
+  finale: 0.86,
+};
+
 export const STORAGE_KEY = 'priya-birthday:keys:v1';
 
 const isKeyId = (v: unknown): v is KeyId => typeof v === 'string' && (KEY_IDS as readonly string[]).includes(v);

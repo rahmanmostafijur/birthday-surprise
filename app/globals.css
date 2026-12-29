@@ -38,6 +38,11 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* The page stays put behind an open dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 html {
   scrollbar-color: rgba(232, 187, 114, 0.45) var(--plum);
   scrollbar-width: thin;
