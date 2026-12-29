@@ -39,45 +39,44 @@ export const birthdayConfig: BirthdayConfig = {
   story: {
     heading: 'Our Story',
     subheading: 'Beautiful memories...',
-    // SAMPLE CONTENT: replace images, dates and captions with your own.
     // The "Chapter" labels are placeholders for real dates such as "March 2018".
     memories: [
       {
         id: 'first-meeting',
-        image: '/images/memories/memory-1.svg',
-        alt: 'Placeholder for a photo from the day we first met',
+        image: '/images/memories/first-meeting.jpg',
+        alt: 'The two of us close together in an early selfie',
         date: 'Chapter I',
         title: 'First Meeting',
         caption: 'The day our beautiful journey began.',
       },
       {
         id: 'wedding',
-        image: '/images/memories/memory-2.svg',
-        alt: 'Placeholder for a wedding photo',
+        image: '/images/memories/wedding.jpg',
+        alt: 'The two of us holding hands, Priya in a red and gold veil',
         date: 'Chapter II',
         title: 'Our Wedding',
         caption: 'The beginning of forever.',
       },
       {
         id: 'favourite-trip',
-        image: '/images/memories/memory-3.svg',
-        alt: 'Placeholder for a photo from our favourite trip',
+        image: '/images/memories/favourite-trip.jpg',
+        alt: 'The two of us smiling at each other in the rain, green hills behind',
         date: 'Chapter III',
         title: 'Our Favorite Trip',
         caption: 'Every journey became special with you.',
       },
       {
         id: 'beautiful-memories',
-        image: '/images/memories/memory-4.svg',
-        alt: 'Placeholder for a favourite everyday memory',
+        image: '/images/memories/beautiful-memories.jpg',
+        alt: 'The two of us in a boat among water lilies at sunset',
         date: 'Chapter IV',
         title: 'Beautiful Memories',
         caption: 'A thousand little moments worth remembering.',
       },
       {
         id: 'always-us',
-        image: '/images/memories/memory-5.svg',
-        alt: 'Placeholder for a recent photo of us',
+        image: '/images/memories/always-us.jpg',
+        alt: 'The two of us looking at each other by a painted wall',
         date: 'Chapter V',
         title: 'Always Us',
         caption: 'And the best chapters are still ahead.',
@@ -148,9 +147,8 @@ export const birthdayConfig: BirthdayConfig = {
     unlockLine: 'There is one more thing I have been keeping for you...',
     heading: 'Our Secret Chapter',
     subheading: 'Only for you...',
-    // SAMPLE CONTENT: replace with your favourite photo of the two of you.
-    photo: '/images/memories/secret.svg',
-    photoAlt: 'Placeholder for our favourite photo together',
+    photo: '/images/memories/secret.jpg',
+    photoAlt: 'Priya in a flower crown and purple sari, holding red roses at sunset',
     message: {
       salutation: 'My love,',
       paragraphs: [
@@ -181,8 +179,8 @@ export const birthdayConfig: BirthdayConfig = {
     title: 'Happy Birthday, my love',
     message:
       'Today the whole world celebrates you, but I get to celebrate you every single day. Thank you for every smile, every adventure, and every quiet moment. Here’s to you, to us, and to all the beautiful chapters still to come.',
-    photo: '/images/memories/final.svg',
-    photoAlt: 'Placeholder for a favourite photo of us together',
+    photo: '/images/memories/gift.jpg',
+    photoAlt: 'Priya lifted up in a hug among the trees',
     signoff: 'All my love, always',
   },
 

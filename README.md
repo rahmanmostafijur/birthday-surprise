@@ -35,7 +35,7 @@ Everything she sees comes from one file: [config/birthday.ts](config/birthday.ts
 
 ### Photos
 
-The images in `public/images/memories/` are **illustrated placeholders**. Put your own photos in that folder and update the `image` paths. JPG, PNG, WebP and SVG all work, and portrait 4:5 images around 1200×1500 look best. Replace `gift.photo` the same way.
+The photos live in `public/images/memories/`. To change one, put the new photo in that folder and update its `image` path. JPG, PNG, WebP and SVG all work, and portrait 4:5 images around 1200×1500 look best. Replace `gift.photo` the same way.
 
 The `date` values ("Chapter I" to "Chapter V") are placeholders too. Change them to real dates such as "March 2018".
 
@@ -77,7 +77,7 @@ voice: { src: '/audio/letter-voice.mp3', label: 'Hear me read it', cues: [0, 3.2
 
 ### Secret chapter photo
 
-`secret.photo` is the large framed picture in the secret room. `public/images/memories/secret.svg` is a placeholder; replace it with your own photo (portrait 4:5 looks best).
+`secret.photo` is the large framed picture in the secret room. It is `public/images/memories/secret.jpg`; portrait 4:5 looks best.
 
 ## Accessibility and fallbacks
 
