@@ -7,7 +7,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  ExtrudeGeometry,
   Group,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -15,7 +14,7 @@ import {
   PointsMaterial,
   ShaderMaterial,
 } from 'three';
-import { createHeartShape } from '@/lib/geometry/heart';
+import { createSolidHeart } from '@/lib/geometry/heart';
 import { getGlowTexture } from '@/lib/textures';
 import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { experience } from '@/lib/store';
@@ -38,20 +37,6 @@ const coreFragment = /* glsl */ `
   }
 `;
 
-function heartGeometry(scale: number, depth: number, bevel: number): ExtrudeGeometry {
-  const g = new ExtrudeGeometry(createHeartShape(scale, 128), {
-    depth,
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel * 0.9,
-    bevelSegments: 10,
-    curveSegments: 64,
-  });
-  g.translate(0, 0, -depth / 2);
-  g.computeVertexNormals();
-  return g;
-}
-
 function orbitGeometry(count: number): BufferGeometry {
   const pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -71,8 +56,8 @@ export function GlassHeart() {
   const orbit = useRef<Points>(null);
 
   const res = useMemo(() => {
-    const shell = heartGeometry(1.15, 0.55, 0.32);
-    const core = heartGeometry(CORE_SCALE, 0.3, 0.18);
+    const shell = createSolidHeart(1.15, 0.55, 0.32);
+    const core = createSolidHeart(CORE_SCALE, 0.3, 0.18);
     const glass = new MeshPhysicalMaterial({
       color: '#ffd3d6',
       transmission: 1,

@@ -28,3 +28,11 @@
   text-shadow: 0 1px 12px rgba(8, 8, 24, 0.95);
   pointer-events: none;
 }
+
+/* On wide screens the notes pass along the bottom, so the hint sits under the heading. */
+@media (min-width: 601px) and (min-height: 501px) {
+  .hint {
+    top: calc(max(6vh, 44px) + 136px);
+    bottom: auto;
+  }
+}

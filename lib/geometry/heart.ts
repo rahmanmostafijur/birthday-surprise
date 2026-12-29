@@ -1,4 +1,8 @@
-import { BufferAttribute, CatmullRomCurve3, ExtrudeGeometry, Shape, TubeGeometry, Vector2, Vector3 } from 'three';
+import { BufferAttribute, type BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Shape, TubeGeometry, Vector2, Vector3 } from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/** Edges sharper than this (radians) stay sharp: the cleft and the tip. */
+const CREASE_ANGLE = 0.7;
 
 /** Vertical offset that centres the classic heart curve on y = 0. */
 const CENTER_Y = 0.16;
@@ -68,4 +72,19 @@ export function createKeyholeGeometry(size = 1): ExtrudeGeometry {
 export function createKeyholeRim(size = 1, radius = 0.013): TubeGeometry {
   const points = createKeyholeShape(size).getSpacedPoints(80).slice(0, -1).map((p) => new Vector3(p.x, p.y, 0.02));
   return new TubeGeometry(new CatmullRomCurve3(points, true), 160, radius, 8, true);
+}
+
+/** A plump heart with rounded edges, for glass and glowing cores. */
+export function createSolidHeart(scale: number, depth: number, bevel: number): BufferGeometry {
+  const geometry = new ExtrudeGeometry(createHeartShape(scale, 128), {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel * 0.9,
+    bevelSegments: 10,
+    curveSegments: 64,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  // An extrusion is shaded triangle by triangle, which glass shows as blocky facets.
+  return toCreasedNormals(geometry, CREASE_ANGLE);
 }

@@ -92,6 +92,8 @@ export function KeyHunt({ onComplete, onOpenSecret, onOpenGuide }: KeyHuntProps)
       return;
     }
     if (toast.current) {
+      // The reasons' heading stays on screen: there the message goes below it (see .keyToast).
+      toast.current.dataset.chapter = id;
       gsap.killTweensOf(toast.current);
       gsap.timeline()
         .fromTo(toast.current, { autoAlpha: 0, y: -12, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' })
