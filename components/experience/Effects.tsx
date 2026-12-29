@@ -2,15 +2,10 @@
 
 import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
+import type { Antialias } from '@/lib/renderQuality';
 import { experience } from '@/lib/store';
 
 const BLOOM = { mipmapBlur: true, luminanceThreshold: 0.82, luminanceSmoothing: 0.18, radius: 0.72 } as const;
-
-/**
- * How jagged edges are smoothed. Multisampling looks best but is the costliest
- * pass on integrated graphics; SMAA is a cheap post-process fallback.
- */
-export type Antialias = 'msaa' | 'smaa';
 
 interface EffectsProps {
   antialias: Antialias;
