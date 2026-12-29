@@ -238,8 +238,11 @@
 .paper {
   position: relative;
   width: 100%;
+  /* From the top of the letter down to the button below it. */
   max-height: var(--letter-max-height, 58vh);
-  padding: clamp(24px, 3.2vw, 40px) clamp(24px, 3.6vw, 48px) clamp(22px, 3vw, 34px);
+  --side: clamp(24px, 3.6vw, 48px);
+  --bottom: clamp(22px, 3vw, 34px);
+  padding: clamp(24px, 3.2vw, 40px) var(--side) var(--bottom);
   overflow: auto;
   color: #3d1624;
   font-family: var(--font-script);
@@ -284,6 +287,36 @@
   font-size: 1.12em;
 }
 
+/* More to read below: the last visible line fades under a small arrow. */
+.more {
+  position: sticky;
+  bottom: calc(-1 * var(--bottom));
+  height: 0;
+  pointer-events: none;
+}
+
+.more::before {
+  content: '';
+  position: absolute;
+  inset: auto calc(-1 * var(--side)) 0;
+  height: 64px;
+  background: linear-gradient(180deg, transparent, #f1dfc3 78%);
+}
+
+.more svg {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  translate: -50% 0;
+  fill: none;
+  stroke: #8a3a3f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .controls {
   opacity: 0;
   visibility: hidden;
@@ -309,7 +342,6 @@
   }
 
   .paper {
-    max-height: var(--letter-max-height, 52vh);
     font-size: 17px;
     line-height: 1.38;
   }
@@ -336,8 +368,9 @@
   }
 
   .paper {
-    max-height: var(--letter-max-height, calc(100vh - 118px));
-    padding: 14px 26px;
+    --side: 26px;
+    --bottom: 14px;
+    padding: 14px var(--side) var(--bottom);
     font-size: 16px;
     line-height: 1.32;
   }

@@ -145,8 +145,20 @@
     gap: 5px;
   }
 
+  /* The heart's gold ornaments run behind the lower labels. */
   .label {
+    padding: 0 9px;
+    border-radius: 6px;
+    background: rgba(22, 6, 15, 0.86);
     font-size: 16px;
+  }
+}
+
+/* Phones held sideways show the clock at half size: its labels must stay readable. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .label {
+    font-size: 25px;
+    line-height: 1;
   }
 }
 

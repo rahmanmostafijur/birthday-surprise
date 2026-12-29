@@ -22,9 +22,9 @@
 .heading {
   position: absolute;
   top: max(4.5vh, 30px);
-  left: 50%;
+  inset-inline: 0;
   width: min(720px, 92vw);
-  translate: -50% 0;
+  margin-inline: auto;
   text-align: center;
   opacity: 0;
   visibility: hidden;
@@ -344,6 +344,22 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Low windows: the open memory fits between the hint and the button. */
+@media (max-height: 720px) and (min-aspect-ratio: 9/10) {
+  .card {
+    width: min(380px, 34vw, 100vh - 322px);
+    translate: 0 -47%;
+  }
+
+  .card figcaption {
+    margin-top: 10px;
+  }
+
+  .caption {
+    font-size: 18px;
+  }
+}
+
 /* Phones held sideways. */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
   .heading {
@@ -383,6 +399,15 @@
 
   .next {
     bottom: 14px;
+  }
+
+  /* The open memory needs the room. */
+  .root[data-view='memory'] .heading {
+    display: none;
+  }
+
+  .root[data-view='memory'] .next {
+    left: 28%;
   }
 }
 

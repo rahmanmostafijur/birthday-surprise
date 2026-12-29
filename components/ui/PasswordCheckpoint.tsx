@@ -18,7 +18,36 @@ const LEAVE_MS = 600;
 const BURST_MS = 1000;
 const QUIET_SPARKLES = { burst: 0, ambient: 34, scattered: true };
 const GOLDEN_BURST = { burst: 260, ambient: 60, originY: 0.38 };
+/** A phone's keyboard hides far more of the page than this; its address bar hides less. */
+const KEYBOARD_MIN_PX = 150;
 const SHAKE = [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` }));
+
+/**
+ * A phone's keyboard lies over the page without resizing it. Keeps the dialog
+ * in the part that is still visible, with the input, the error and the button.
+ */
+function followKeyboard(dialog: HTMLDialogElement): () => void {
+  const view = window.visualViewport;
+  if (!view) return () => undefined;
+  const place = (): boolean => {
+    // Zooming in shrinks the visible part too, but hides nothing.
+    const covered = view.scale === 1 && window.innerHeight - view.height > KEYBOARD_MIN_PX;
+    dialog.style.top = covered ? `${view.offsetTop}px` : '';
+    dialog.style.height = covered ? `${view.height}px` : '';
+    return covered;
+  };
+  const fit = (): void => {
+    if (place()) dialog.querySelector('form')?.scrollIntoView({ block: 'center' });
+  };
+  view.addEventListener('resize', fit);
+  view.addEventListener('scroll', place);
+  return () => {
+    view.removeEventListener('resize', fit);
+    view.removeEventListener('scroll', place);
+    dialog.style.top = '';
+    dialog.style.height = '';
+  };
+}
 
 interface PasswordCheckpointProps {
   open: boolean;
@@ -62,10 +91,12 @@ export function PasswordCheckpoint({ open, onClosed }: PasswordCheckpointProps) 
     const overflow = html.style.overflow;
     html.style.overflow = 'hidden';
     el.showModal();
+    const stopFollowing = followKeyboard(el);
     // On a phone the keyboard would cover the scene before she has seen it.
     const hasKeyboard = window.matchMedia('(pointer: fine)').matches;
     (hasKeyboard ? input.current : title.current)?.focus();
     return () => {
+      stopFollowing();
       html.style.overflow = overflow;
       timers.current.forEach((id) => window.clearTimeout(id));
       timers.current = [];

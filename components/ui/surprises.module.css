@@ -41,6 +41,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 10px 20px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
@@ -463,11 +464,11 @@
 
 .secretUnlock {
   position: fixed;
-  left: 50%;
+  /* Centred by margins, here and below: GSAP would freeze a translate into pixels. */
+  inset-inline: 0;
   top: max(11vh, 64px);
-  translate: -50% 0;
   width: min(1080px, 92vw);
-  margin: 0;
+  margin: 0 auto;
   text-align: center;
   font-family: var(--font-script);
   font-size: clamp(28px, 3.1vw, 46px);
@@ -515,9 +516,9 @@
 .secretHeading {
   position: fixed;
   top: max(6vh, 44px);
-  left: 50%;
-  translate: -50% 0;
+  inset-inline: 0;
   width: 92vw;
+  margin-inline: auto;
   text-align: center;
   opacity: 0;
   visibility: hidden;
@@ -564,10 +565,12 @@
 
 .secretCard {
   position: fixed;
-  top: 50%;
+  /* A little below the middle. */
+  inset-block: 4vh 0;
   right: max(5vw, 24px);
-  translate: 0 -46%;
   width: min(430px, 38vw);
+  height: fit-content;
+  margin-block: auto;
   max-height: 68vh;
   overflow: auto;
   padding: clamp(20px, 2.6vw, 34px) clamp(22px, 2.8vw, 38px);
@@ -604,12 +607,11 @@
 
 .secretFinal {
   position: fixed;
-  left: 50%;
+  inset-inline: 0;
   top: max(6vh, 44px);
-  translate: -50% 0;
   /* One line on wide screens, so it stays above the portrait's frame and clear of the back button. */
   width: min(1100px, 90vw);
-  margin: 0;
+  margin: 0 auto;
   text-align: center;
   font-family: var(--font-serif);
   font-style: italic;
@@ -622,12 +624,9 @@
 
 @media (max-aspect-ratio: 9/10) {
   .secretCard {
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: max(4vh, 28px);
-    translate: -50% 0;
+    inset: auto 0 max(4vh, 28px);
     width: 90vw;
+    margin: 0 auto;
     max-height: 38vh;
     font-size: 16px;
     line-height: 1.38;
@@ -799,9 +798,15 @@
     font-size: 26px;
   }
 
-  .secretHeading,
   .keyToast[data-chapter='reasons'] {
     top: 108px;
+  }
+
+  /* Beside the portrait instead of across it. */
+  .secretHeading {
+    inset-inline: 57% max(76px, env(safe-area-inset-right));
+    top: 20px;
+    width: auto;
   }
 
   .secretFinal {
@@ -819,9 +824,9 @@
 
   .secretCard {
     right: max(80px, env(safe-area-inset-right));
-    top: 76px;
+    inset-block: 76px auto;
     max-height: calc(100vh - 92px);
-    translate: none;
+    margin-block: 0;
     font-size: 16px;
     line-height: 1.34;
   }

@@ -147,6 +147,26 @@
   outline-offset: 3px;
 }
 
+/* Phones held sideways: tighter, so more of the list is in view. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .panel {
+    padding: 14px 24px 12px;
+  }
+
+  .intro {
+    margin: 6px 0 8px;
+  }
+
+  .list {
+    margin-bottom: 10px;
+  }
+
+  .row {
+    min-height: 46px;
+    padding: 4px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .guide[open] {
     animation: none;

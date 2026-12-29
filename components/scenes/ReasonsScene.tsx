@@ -14,6 +14,11 @@ import { experience, isAway } from '@/lib/store';
 
 /** Index of the orbiting note that hides a golden key behind its corner. */
 const KEY_CARD = 3;
+/** Where the key peeks out from behind the note's lower corner: beside it, or below it where the screen ends. */
+const KEY_PLACE: Record<'landscape' | 'portrait', { position: [number, number, number]; rotation: [number, number, number] }> = {
+  landscape: { position: [CARD_W / 2 - 0.02, -CARD_H / 2 + 0.16, -0.07], rotation: [0, 0, 0.75] },
+  portrait: { position: [CARD_W / 2 - 0.42, -CARD_H / 2 - 0.06, -0.07], rotation: [0, 0, Math.PI - 0.35] },
+};
 const HEIGHTS = [0.05, 0.75, -0.55, 0.45, -0.75, 0.65, -0.3, 0.3];
 const TURNS = Math.PI * 2 * 1.25;
 /** Distance from the camera at which a picked note is held. */
@@ -145,7 +150,7 @@ export function ReasonsScene() {
           <LoveNote message={m} featured={i === 0} />
           {/* Hidden key 4: peeking from behind the corner of one orbiting note. */}
           {i === KEY_CARD && (
-            <HiddenKey id="reasons" position={[CARD_W / 2 - 0.02, -CARD_H / 2 + 0.16, -0.07]} rotation={[0, 0, 0.75]} scale={0.3} />
+            <HiddenKey id="reasons" {...KEY_PLACE[portrait ? 'portrait' : 'landscape']} scale={0.3} />
           )}
         </group>
       ))}

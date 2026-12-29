@@ -13,6 +13,8 @@ import { GoldenThread, LotusLights } from './StoryLake';
 
 /** The memory whose frame hides a golden key. */
 const KEY_MEMORY = 2;
+/** Where the key peeks out, from the frame's outer top corner: beside it, or above it where the screen ends. */
+const KEY_OFFSET = { landscape: { out: 0.1, up: -0.3 }, portrait: { out: -0.14, up: 0.2 } } as const;
 const UP = new Vector3(0, 1, 0);
 
 interface DecorFrame {
@@ -51,14 +53,15 @@ export function OurStoryScene() {
   // Tuck the key just behind the outer top corner of the third memory's frame.
   const { keySpot, keyTurn } = useMemo(() => {
     const m = world.memories[KEY_MEMORY];
+    const offset = portrait ? KEY_OFFSET.portrait : KEY_OFFSET.landscape;
     const facing = m.faceTarget.clone().sub(m.position).setY(0).normalize();
     const side = new Vector3().crossVectors(UP, facing).normalize();
     const p = m.position.clone()
-      .addScaledVector(side, -m.side * (FRAME_W / 2 + 0.1) * scale)
-      .addScaledVector(UP, (FRAME_H / 2 - 0.3) * scale)
+      .addScaledVector(side, -m.side * (FRAME_W / 2 + offset.out) * scale)
+      .addScaledVector(UP, (FRAME_H / 2 + offset.up) * scale)
       .addScaledVector(facing, -0.1);
     return { keySpot: [p.x, p.y, p.z] as [number, number, number], keyTurn: Math.atan2(facing.x, facing.z) };
-  }, [world, scale]);
+  }, [world, scale, portrait]);
 
   return (
     <group>

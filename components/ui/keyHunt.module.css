@@ -63,6 +63,23 @@
   }
 }
 
+/* Phones held sideways: one above the other, so the letter fits beside them. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .found {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .found .row,
+  .stars span {
+    display: none;
+  }
+
+  .stars {
+    padding: 0;
+  }
+}
+
 /* The end of a chapter whose key has not been found. */
 .gate {
   position: fixed;

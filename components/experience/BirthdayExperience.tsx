@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { birthdayConfig } from '@/config/birthday';
 import { hasBirthdayArrived } from '@/lib/countdown';
@@ -107,7 +107,13 @@ export default function BirthdayExperience() {
     if (ready) setWelcomeOpen(true);
   }, [ready, locked]);
   const openWelcome = useCallback(() => setWelcomeOpen(true), []);
-  const closeWelcome = useCallback(() => setWelcomeOpen(false), []);
+  /** Just before the golden key, so that after the welcome Tab leads to it. */
+  const beforeKey = useRef<HTMLSpanElement>(null);
+  const closeWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    // If the key itself opened it, the browser has already gone back there.
+    if (document.activeElement === document.body) beforeKey.current?.focus({ preventScroll: true });
+  }, []);
 
   const [guideOpen, setGuideOpen] = useState(false);
   const [askPassword, setAskPassword] = useState(false);
@@ -164,6 +170,7 @@ export default function BirthdayExperience() {
       <FlashOverlay />
       <div className={`journey-overlays ${away !== 'none' ? 'journey-overlays-hidden' : ''}`} inert={away !== 'none'}>
         <IntroLayer gateOpen={gateOpen} />
+        <span ref={beforeKey} tabIndex={-1} className="sr-only" />
         {ready && (locked ? <LockedKey onTouch={openWelcome} /> : <LockGate />)}
         {!locked && (
           <>

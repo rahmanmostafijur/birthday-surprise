@@ -16,6 +16,9 @@ const WRITE_SPEED = 0.03;
 /** When the letter takes over keyboard focus: it is visible, and the seal is still there. */
 const FOCUS_AT = { full: 2.4, reduced: 0.35 } as const;
 
+/** Less than this below the edge is only the paper's margin. */
+const MORE_SLOP_PX = 12;
+
 interface LetterParts {
   envelope: HTMLElement;
   sheet: HTMLElement;
@@ -95,10 +98,24 @@ export function LoveLetter() {
   const sheet = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
+  /** Part of the letter is still below the edge of the sheet. */
+  const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => () => {
     timeline.current?.kill();
   }, []);
+
+  const checkMore = useCallback(() => {
+    const paper = sheet.current;
+    if (paper) setHasMore(paper.scrollHeight - paper.clientHeight - paper.scrollTop > MORE_SLOP_PX);
+  }, []);
+
+  useEffect(() => {
+    if (stage !== 'open') return undefined;
+    checkMore();
+    window.addEventListener('resize', checkMore);
+    return () => window.removeEventListener('resize', checkMore);
+  }, [stage, checkMore]);
 
   const breakSeal = useCallback(() => {
     const env = envelope.current;
@@ -128,6 +145,7 @@ export function LoveLetter() {
         aria-hidden={stage === 'sealed'}
         // Reachable by keyboard once open, because a long letter scrolls.
         tabIndex={stage === 'open' ? 0 : -1}
+        onScroll={checkMore}
       >
         {lines.map((text, i) => (
           <p
@@ -141,6 +159,7 @@ export function LoveLetter() {
         <div ref={controls} className={styles.controls}>
           <VoiceControls voice={voice} label={recording.label} />
         </div>
+        {hasMore && <div className={styles.more} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></div>}
       </div>
     </div>
   );

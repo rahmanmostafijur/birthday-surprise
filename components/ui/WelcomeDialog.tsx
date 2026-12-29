@@ -26,7 +26,11 @@ export function WelcomeDialog({ open, locked, onClose }: WelcomeDialogProps) {
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) {
+      el.showModal();
+      // Focusing its button may have scrolled a low screen past the title.
+      el.scrollTop = 0;
+    }
     if (!open && el.open) el.close();
   }, [open]);
 

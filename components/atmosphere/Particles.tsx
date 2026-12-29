@@ -138,6 +138,10 @@ function WrapParticles({ count, box, size, colors, opacity, near = 1, rise = 0.0
 const DUST_BOX: [number, number, number] = [26, 14, 34];
 const FIREFLY_BOX: [number, number, number] = [22, 10, 26];
 const BOKEH_BOX: [number, number, number] = [90, 34, 70];
+/* Constants, because a new array would rebuild the particles whenever a phone's address bar hides. */
+const DUST_COLORS = ['#ffd08a', '#e8bb72', '#ffcb83', '#f4c7cd'];
+const FIREFLY_COLORS = ['#ffcb83', '#ffe0a8'];
+const BOKEH_COLORS = ['#e8bb72', '#c99078', '#ff9f7a', '#f4c7cd'];
 
 /** Fine golden dust drifting through every scene. */
 export function GoldenDust() {
@@ -147,7 +151,7 @@ export function GoldenDust() {
       count={b.particles}
       box={DUST_BOX}
       size={0.32}
-      colors={['#ffd08a', '#e8bb72', '#ffcb83', '#f4c7cd']}
+      colors={DUST_COLORS}
       opacity={0.75}
       near={1.2}
       rise={0.03}
@@ -163,7 +167,7 @@ export function Fireflies() {
       count={b.fireflies}
       box={FIREFLY_BOX}
       size={1.1}
-      colors={['#ffcb83', '#ffe0a8']}
+      colors={FIREFLY_COLORS}
       opacity={0.9}
       near={2}
       rise={0.08}
@@ -181,7 +185,7 @@ export function Bokeh() {
       count={b.bokeh}
       box={BOKEH_BOX}
       size={14}
-      colors={['#e8bb72', '#c99078', '#ff9f7a', '#f4c7cd']}
+      colors={BOKEH_COLORS}
       opacity={0.1}
       near={22}
       rise={0.01}

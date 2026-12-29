@@ -166,7 +166,12 @@
 /* ───────────── Finale ───────────── */
 .letterWrap {
   position: fixed;
-  top: max(4vh, 28px);
+  --letter-top: max(4vh, 28px);
+  /* Room below the letter: the button, its distance from the edge, and a gap. */
+  --letter-below: calc(max(6.5vh, 60px) + 64px);
+  /* dvh: on phones the address bar covers part of what vh counts. */
+  --letter-max-height: calc(100dvh - var(--letter-top) - var(--letter-below));
+  top: var(--letter-top);
   left: 50%;
   width: min(580px, 92vw);
   transform: translateX(-50%);
@@ -222,6 +227,13 @@
   scale: 0.97;
 }
 
+/* Until the screen is wide enough for both, the letter hangs below the buttons at the top. */
+@media (max-width: 1500px) {
+  .letterWrap {
+    --letter-top: 76px;
+  }
+}
+
 @media (max-width: 600px) {
   /* Below the music button (top-right) so the two never overlap. */
   .heading {
@@ -233,7 +245,8 @@
   }
 
   .letterWrap {
-    top: 84px;
+    --letter-top: 84px;
+    --letter-below: calc(max(6.5vh, 60px) + 56px);
     width: 90vw;
   }
 
@@ -545,8 +558,13 @@
   }
 
   .letterWrap {
-    top: 14px;
-    width: min(520px, calc(100vw - 330px));
+    --letter-top: 14px;
+    --letter-below: 96px;
+    /* Beside the two buttons at the top left, and clear of the music button. */
+    left: calc(max(20px, env(safe-area-inset-left)) + 204px);
+    right: calc(max(20px, env(safe-area-inset-right)) + 60px);
+    width: auto;
+    transform: none;
   }
 
   .endActions {
