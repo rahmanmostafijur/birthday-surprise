@@ -8,6 +8,8 @@
  * callbacks (useFrame / gsap.ticker) and mutate refs, never state.
  */
 
+import { CANDLE_COUNT } from './candles';
+
 export type Quality = 'high' | 'low';
 
 export interface ExperienceState {
@@ -41,6 +43,8 @@ export interface WishState {
   wind: number;
   /** Accumulated breath 0..1: candles go out one by one as it rises. */
   progress: number;
+  /** Candles put out by a touch: 0 untouched, 1 out (see lib/candles). */
+  candles: Array<{ out: number; /** Where the puff pushes the flame, -1..1. */ direction: number }>;
   /** Golden celebration burst, 0..1. */
   burst: number;
 }
@@ -59,7 +63,17 @@ export interface SecretState {
   cam: number;
   /** The room comes alive (photo light, candles), 0..1. */
   room: number;
+  /** The lid of the gift box lifts. */
+  gift: number;
+  /** The gift photograph rises from the box into its frame. */
+  photo: number;
+  /** The camera leaves everything else aside for the photograph. */
+  closeup: number;
 }
+
+const restingSecret = (): SecretState => ({
+  active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0, gift: 0, photo: 0, closeup: 0,
+});
 
 /** Beats of the memory constellation, each 0..1, driven by ConstellationChapter. */
 export interface ConstellationState {
@@ -94,14 +108,14 @@ export const experience: ExperienceState = {
   anchors: new Map(),
   dim: 0,
   glow: 0,
-  wish: { wind: 0, progress: 0, burst: 0 },
-  secret: { active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0 },
+  wish: { wind: 0, progress: 0, candles: Array.from({ length: CANDLE_COUNT }, () => ({ out: 0, direction: 1 })), burst: 0 },
+  secret: restingSecret(),
   constellation: restingConstellation(),
   keyHover: null,
 };
 
 export function resetSecret(): void {
-  Object.assign(experience.secret, { active: false, keys: 0, merge: 0, door: 0, insert: 0, open: 0, flood: 0, cam: 0, room: 0 });
+  Object.assign(experience.secret, restingSecret());
 }
 
 export function registerAnchor(name: string, el: HTMLElement | null): void {

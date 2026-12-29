@@ -15,6 +15,7 @@ import {
 import { GoldenKeyModel, KEY_GEMS, createKeyMaterial } from '@/components/objects/GoldenKey';
 import { HeartDoor, KEYHOLE } from '@/components/objects/HeartDoor';
 import { GrandPortrait } from '@/components/objects/GrandPortrait';
+import { SecretGift } from '@/components/objects/SecretGift';
 import { CandleGroup, type CandleSpec } from '@/components/objects/Candle';
 import { RoseCluster } from '@/components/objects/RoseCluster';
 import { materials } from '@/components/objects/materials';
@@ -228,9 +229,13 @@ const ROOM_CANDLES: CandleSpec[] = [
   { position: [3.0, FLOOR_Y, 2.4], height: 0.44, radius: 0.11 },
 ];
 
+/** Her portrait steps back into the shade as the gift photograph takes its place. */
+const portraitGlow = (): number => experience.secret.room * (1 - experience.secret.photo);
+
 function SecretRoom() {
   const photo = SECRET_LAYOUT.photo;
   const behindDoor = useRef<Group>(null);
+  const portrait = useRef<Group>(null);
 
   // Keep the room out of sight through the heart-shaped doorway until the
   // leaves begin to swing. While the chapter is inactive the room stays
@@ -239,8 +244,9 @@ function SecretRoom() {
   useFrame(() => {
     const g = behindDoor.current;
     if (!g) return;
-    const { active, open } = experience.secret;
+    const { active, open, photo: gift } = experience.secret;
     g.visible = !active || open > 0.001;
+    if (portrait.current) portrait.current.visible = !active || gift < 0.999;
   });
 
   return (
@@ -256,7 +262,10 @@ function SecretRoom() {
         <Column position={[4.6, FLOOR_Y, 4.2]} scale={0.95} />
 
         <RoseHeartArch position={[photo[0], photo[1] + 0.15, photo[2] - 0.7]} />
-        <GrandPortrait src={birthdayConfig.secret.photo} position={[photo[0], photo[1], photo[2]]} />
+        <group ref={portrait}>
+          <GrandPortrait src={birthdayConfig.secret.photo} position={[photo[0], photo[1], photo[2]]} getGlow={portraitGlow} />
+        </group>
+        <SecretGift />
         <LightCone position={[photo[0], photo[1] + 2.6, photo[2] + 0.4]} />
 
         <RoseCluster position={[0, FLOOR_Y, photo[2] + 0.3]} count={22} radius={1.4} height={0.7} seed={71} />

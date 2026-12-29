@@ -3,7 +3,14 @@
 import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
+import { SECRET_ORIGIN, getGiftSpot } from '@/lib/secretWorld';
 import { experience } from '@/lib/store';
+
+/** The gift box in the secret room, for the button that opens it. */
+const secretGift = (portrait: boolean): readonly [number, number, number] => {
+  const [x, y, z] = getGiftSpot(portrait);
+  return [SECRET_ORIGIN[0] + x, SECRET_ORIGIN[1] + y + 0.4, SECRET_ORIGIN[2] + z];
+};
 
 /** Reference scale: world-unit size in px at which overlays are designed. */
 const BASE_PX_PER_UNIT = 118;
@@ -12,6 +19,7 @@ export const ANCHORS: Record<string, readonly [number, number, number]> = {
   headline: [0, 2.75, 0],
   countdown: [0, 0.36, 0.4],
   comeBack: [0, -1.92, 0.3],
+  secretGift: secretGift(false),
 };
 
 /** Portrait screens stack the headline in several lines, so it sits higher. */
@@ -19,6 +27,7 @@ const PORTRAIT_ANCHORS: Record<string, readonly [number, number, number]> = {
   headline: [0, 3.55, 0],
   countdown: [0, 0.52, 0.4],
   comeBack: [0, -2.05, 0.3],
+  secretGift: secretGift(true),
 };
 
 /**

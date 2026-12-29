@@ -127,10 +127,11 @@ export const birthdayConfig: BirthdayConfig = {
   wish: {
     prompt: 'Make a wish and blow out your candles... ❤️',
     micButton: 'Blow into the microphone',
-    tapButton: 'Or tap to blow',
+    tapButton: 'Or tap the candles to blow them out',
     privacyNote: 'The microphone only listens for your breath. Nothing is recorded.',
     listening: 'Close your eyes, make a wish… and blow',
-    micUnavailable: 'The microphone isn’t available, so tap to blow instead.',
+    micUnavailable: 'The microphone isn’t available, so tap the candles instead.',
+    blowCloser: 'Blow a little closer to the microphone, or tap the candles.',
     success: 'May all your wishes come true, my love.',
   },
 

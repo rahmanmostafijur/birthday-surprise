@@ -95,6 +95,8 @@ export interface BirthdayConfig {
     privacyNote: string;
     listening: string;
     micUnavailable: string;
+    /** Shown when nothing has been heard for a while. */
+    blowCloser: string;
     success: string;
   };
   keys: {

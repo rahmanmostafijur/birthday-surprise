@@ -73,9 +73,9 @@ describe('golden keys', () => {
 });
 
 /** Feeds `seconds` of identical frames at 60 fps. */
-function run(d: BreathDetector, seconds: number, level: number, lowRatio = 0.6) {
+function run(d: BreathDetector, seconds: number, level: number, lowRatio = 0.6, noise = 0.55) {
   const frames = Math.ceil(seconds * 60);
-  for (let i = 0; i < frames; i++) d.feed({ level, lowRatio, dt: 1 / 60 });
+  for (let i = 0; i < frames; i++) d.feed({ level, lowRatio, noise, dt: 1 / 60 });
   return d.current;
 }
 

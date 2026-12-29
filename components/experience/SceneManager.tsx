@@ -19,6 +19,7 @@ import { SecretScene } from '@/components/scenes/SecretScene';
 import { CameraRig } from './CameraRig';
 import { LightRig } from './LightRig';
 import { ScreenAnchor } from './ScreenAnchor';
+import { CandleProjector } from './CandleProjector';
 import { KeyProjector } from './KeyProjector';
 import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { isSceneActive, type SceneKey } from '@/lib/timeline';
@@ -147,6 +148,7 @@ export function SceneManager({ onReady }: SceneManagerProps) {
       <LightRig portrait={portrait} />
       <ScreenAnchor />
       <KeyProjector />
+      <CandleProjector />
       <FlameClock />
 
       <Sky />

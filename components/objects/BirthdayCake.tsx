@@ -14,8 +14,9 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { CakeFlame } from './Candle';
+import { CakeFlame } from './CakeFlame';
 import { RoseRing } from './RoseCluster';
+import { CANDLE_COUNT } from '@/lib/candles';
 import { UNMIRRORED_LAYER } from '@/lib/layers';
 import { materials } from './materials';
 
@@ -30,12 +31,9 @@ const TIERS: Tier[] = [
   { radius: 0.8, height: 0.62, y: 0.89 },
 ];
 const TOP = TIERS[1].y + TIERS[1].height;
-const CANDLE_COUNT = 7;
 const CANDLE_RING = 0.3;
 const CANDLE_HEIGHT = 0.4;
 const CANDLE_RADIUS = 0.032;
-/** Order in which the candles go out (index → turn), so it feels natural, not sequential. */
-const OUT_ORDER = [6, 2, 4, 0, 5, 1, 3];
 
 /* ───────────── Geometry ───────────── */
 
@@ -173,7 +171,8 @@ function CakeCandles() {
         <CakeFlame
           position={[0, CANDLE_HEIGHT * stretch + 0.02, 0]}
           size={0.62}
-          threshold={(OUT_ORDER[i] / CANDLE_COUNT) * 0.88}
+          index={i}
+          side={centre ? 0 : Math.cos(a)}
         />
       </group>
     );

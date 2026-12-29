@@ -54,7 +54,7 @@ Add your song at `public/audio/our-song.mp3`, or point `music.src` at another fi
 
 ### Blow out the candles
 
-In the birthday chapter she is asked to make a wish. **Blow into the microphone** asks for microphone permission only when she taps it. The page then listens for the sound of breath and the candles go out one by one. The audio is analysed live in the browser: nothing is recorded, stored or uploaded, and the microphone is released as soon as the candles are out or she scrolls away. **Or tap to blow** does the same without the microphone.
+In the birthday chapter she is asked to make a wish. **Blow into the microphone** asks for microphone permission only when she taps it. The page then listens for the steady noise of a breath (voices, music and claps do not count) and the candles go out one by one. The audio is analysed live in the browser: nothing is recorded, stored or uploaded, and the microphone is released as soon as the candles are out or she scrolls away. Without the microphone, she can touch the candles one by one, or press **Or tap the candles to blow them out** for all of them. Either way the flames bend, falter and let go of the wick; an ember glows for a moment, smoke rises, and the cake's candlelight goes with them (`lib/flame.ts`). After a short hush the celebration begins. A microphone hears how hard she blows but not from where, so a breath always parts at the middle of the cake.
 
 ### Five golden keys
 
@@ -85,9 +85,13 @@ While the voice plays, the line being read is highlighted. The timing is estimat
 voice: { src: '/audio/letter-voice.mp3', label: 'Hear me read it', cues: [0, 3.2, 8.5, 14, 19.6, 22.4, 27] },
 ```
 
+### The gift in the secret chapter
+
+A gift box waits in the secret room, and nothing of the letter is shown until she opens it. After **Open your gift** the lid lifts, the gift photograph (`gift.photo`) rises into a gold frame, and she has a few seconds alone with it. Only then does the letter (`secret.message`) write itself, ending with `secret.finalMessage`. The timing is in `lib/giftSequence.ts`. Leaving the chapter and coming back starts it again from the closed box.
+
 ### Secret chapter photo
 
-`secret.photo` is the large framed picture in the secret room. It is `public/images/memories/secret.jpg`; portrait 4:5 looks best.
+`secret.photo` is the large framed picture in the secret room before the gift is opened. It is `public/images/memories/secret.jpg`; portrait 4:5 looks best.
 
 ## Accessibility and fallbacks
 

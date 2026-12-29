@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { birthdayConfig } from '@/config/birthday';
 import { silenceVoices } from '@/lib/audio';
-import { experience, resetConstellation, resetSecret } from '@/lib/store';
+import { giftSchedule } from '@/lib/giftSequence';
+import { experience, registerAnchor, resetConstellation, resetSecret } from '@/lib/store';
 import { HeartText } from './HeartText';
-import { BackIcon } from './Icons';
+import { BackIcon, GiftIcon } from './Icons';
 import { useVoice, VoiceControls } from './Voice';
 import ui from './ui.module.css';
 import styles from './surprises.module.css';
@@ -28,7 +29,9 @@ interface SecretChapterProps {
  * The secret sixth chapter's director and DOM layer. One GSAP timeline darkens
  * the world, moves the camera to the heart-shaped door, plays the key and
  * door beats (read by the 3D scene from `experience.secret`), floods the
- * screen with light and reveals the room, its handwritten message and voice.
+ * screen with light and reveals the room, where a gift is waiting. Opening it
+ * starts a second timeline (see lib/giftSequence): the box, the photograph, a
+ * quiet moment, and at last the handwritten message, its voice and final words.
  */
 export function SecretChapter({ open, onClosed }: SecretChapterProps) {
   if (!open) return null;
@@ -36,7 +39,7 @@ export function SecretChapter({ open, onClosed }: SecretChapterProps) {
 }
 
 function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
-  const { secret } = birthdayConfig;
+  const { secret, gift } = birthdayConfig;
   const lines = useMemo(
     () => [secret.message.salutation, ...secret.message.paragraphs, secret.message.closing],
     [secret.message],
@@ -50,15 +53,21 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
   const card = useRef<HTMLDivElement>(null);
   const finale = useRef<HTMLParagraphElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const timeline = useRef<gsap.core.Timeline | null>(null);
+  const giftButton = useRef<HTMLButtonElement>(null);
+  const arrival = useRef<gsap.core.Timeline | null>(null);
+  /** Set by her click and never replaced, so the gift opens and the letter is written only once. */
+  const opening = useRef<gsap.core.Timeline | null>(null);
+  const [photoShown, setPhotoShown] = useState(false);
   const leaving = useRef(false);
 
   const leave = useCallback(() => {
     if (leaving.current) return;
     leaving.current = true;
-    timeline.current?.kill();
+    arrival.current?.kill();
+    opening.current?.kill();
     gsap.timeline()
       .to(veil.current, { autoAlpha: 1, duration: 0.9, ease: 'power2.in' })
+      .to(flash.current, { autoAlpha: 0, duration: 0.9 }, 0)
       .call(() => {
         resetSecret();
         resetConstellation();
@@ -68,6 +77,39 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
         onClosed();
       });
   }, [onClosed]);
+
+  const openGift = useCallback(() => {
+    if (opening.current || leaving.current) return;
+    const s = experience.secret;
+    const written = gsap.utils.toArray<HTMLElement>('[data-write]', root.current);
+    const plan = giftSchedule(written.map((el) => writeDuration(el.textContent ?? '')));
+    const calm = experience.motion < 1;
+    const photoEnd = plan.photo.at + plan.photo.takes;
+    // The button is about to vanish: keep keyboard focus inside the chapter.
+    root.current?.focus({ preventScroll: true });
+
+    const tl = gsap.timeline();
+    opening.current = tl;
+    tl.to([giftButton.current, heading.current], { autoAlpha: 0, duration: 0.7, ease: 'power2.out', overwrite: true }, 0)
+      .to(s, { gift: 1, duration: plan.box.takes, ease: 'power1.inOut' }, plan.box.at);
+    if (calm) {
+      // Without movement: the photograph is simply there when a soft light clears.
+      tl.to(flash.current, { autoAlpha: 0.9, duration: 1.2 }, plan.photo.at)
+        .set(s, { photo: 1 }, plan.photo.at + 1.2)
+        .to(flash.current, { autoAlpha: 0, duration: 1.6 }, plan.photo.at + 1.4);
+    } else {
+      tl.to(s, { photo: 1, duration: plan.photo.takes, ease: 'none' }, plan.photo.at)
+        .to(s, { closeup: 1, duration: plan.photo.takes, ease: 'sine.inOut' }, plan.photo.at)
+        .to(s, { closeup: 0, duration: plan.stepBack.takes, ease: 'sine.inOut' }, plan.stepBack.at);
+    }
+    tl.call(() => setPhotoShown(true), [], photoEnd)
+      .fromTo(card.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: 'power2.out' }, plan.paper);
+    written.forEach((el, i) => {
+      const { at, takes } = plan.lines[i];
+      tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: takes, ease: 'power1.inOut' }, at);
+    });
+    tl.fromTo(finale.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 2.4, ease: 'power2.out' }, plan.final);
+  }, []);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -81,7 +123,6 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
     silenceVoices();
     resetSecret();
     const s = experience.secret;
-    const q = gsap.utils.selector(root.current);
     const tl = gsap.timeline();
     tl.fromTo(veil.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: 'power2.in' }, 0)
       .to(experience, { dim: 0.85, duration: 1.2 }, 0)
@@ -108,20 +149,14 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
       .to(s, { room: 1, duration: 3, ease: 'power1.inOut' }, 9.7)
       .to(s, { cam: 1, duration: 4.5, ease: 'power2.out' }, 10.2)
       .fromTo(back.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 10.5)
-      .call(() => back.current?.focus({ preventScroll: true }), [], 10.6)
       .fromTo(heading.current, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 1.4 }, 10.6)
-      .fromTo(card.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power2.out' }, 11.6);
-
-    let at = 12.4;
-    q('[data-write]').forEach((el) => {
-      const d = writeDuration(el.textContent ?? '');
-      tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: d, ease: 'power1.inOut' }, at);
-      at += d + 0.3;
-    });
-    tl.to(heading.current, { autoAlpha: 0, duration: 1 }, at + 0.3)
-      .fromTo(finale.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 2, ease: 'power2.out' }, at + 1.1);
+      .fromTo(giftButton.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2 }, 13)
+      .call(() => {
+        // Unless she has already moved on, to the way back or to the gift itself.
+        if (document.activeElement === root.current) giftButton.current?.focus({ preventScroll: true });
+      }, [], 13.1);
     if (experience.motion < 1) tl.timeScale(1.8);
-    timeline.current = tl;
+    arrival.current = tl;
 
     // Escape leaves at any point, including during the unlock sequence.
     const onKey = (e: KeyboardEvent): void => {
@@ -131,6 +166,8 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
 
     return () => {
       tl.kill();
+      opening.current?.kill();
+      opening.current = null;
       window.removeEventListener('keydown', onKey);
       html.style.overflow = prevOverflow;
       if (experience.secret.active) resetSecret();
@@ -161,6 +198,16 @@ function SecretChapterLayer({ onClosed }: { onClosed: () => void }) {
         <h2 className={ui.goldText}>{secret.heading}</h2>
         <p>{secret.subheading}</p>
       </div>
+
+      <button
+        ref={(el) => { giftButton.current = el; registerAnchor('secretGift', el); }}
+        type="button"
+        className={styles.secretGift}
+        onClick={openGift}
+      >
+        <span className={styles.goldPill}>{gift.buttonLabel} <GiftIcon /></span>
+      </button>
+      <p className="sr-only" role="status">{photoShown ? gift.photoAlt : ''}</p>
 
       <div ref={card} className={styles.secretCard}>
         {lines.map((line, i) => (

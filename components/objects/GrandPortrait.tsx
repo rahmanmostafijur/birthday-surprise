@@ -46,10 +46,14 @@ interface GrandPortraitProps {
   position: [number, number, number];
   width?: number;
   height?: number;
+  /** How brightly it is lit, 0..1. */
+  getGlow?: () => number;
 }
 
+const roomGlow = (): number => experience.secret.room;
+
 /** A large photograph in an ornate gold frame, glowing as the room comes alive. */
-export function GrandPortrait({ src, position, width = 2.4, height = 3.0 }: GrandPortraitProps) {
+export function GrandPortrait({ src, position, width = 2.4, height = 3.0, getGlow = roomGlow }: GrandPortraitProps) {
   const texture = useTexture(src);
   const group = useRef<Group>(null);
 
@@ -76,7 +80,7 @@ export function GrandPortrait({ src, position, width = 2.4, height = 3.0 }: Gran
   }, [res]);
 
   useFrame((state) => {
-    const room = experience.secret.room;
+    const room = getGlow();
     const t = state.clock.elapsedTime * experience.motion;
     if (group.current) {
       group.current.position.y = position[1] + Math.sin(t * 0.6) * 0.05;

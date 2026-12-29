@@ -114,8 +114,17 @@ function Bow({ geometry, material }: { geometry: BufferGeometry; material: MeshP
   );
 }
 
+interface LuxuryGiftBoxProps {
+  /** How far the lid is open and how much the ribbon glows, 0..1. By default they follow the finale. */
+  getOpen?: () => number;
+  getGlow?: () => number;
+}
+
+const finaleOpen = (): number => beat(experience.progress, BEATS.lidOpen);
+const finaleGlow = (): number => beat(experience.progress, BEATS.ribbonGlow);
+
 /** Velvet gift box whose lid lifts to release a stream of warm light. */
-export function LuxuryGiftBox() {
+export function LuxuryGiftBox({ getOpen = finaleOpen, getGlow = finaleGlow }: LuxuryGiftBoxProps) {
   const lid = useRef<Group>(null);
   const shaft = useRef<Mesh>(null);
   const rise = useRef<Points>(null);
@@ -146,10 +155,9 @@ export function LuxuryGiftBox() {
   useEffect(() => () => Object.values(res).forEach((r) => r.dispose()), [res]);
 
   useFrame((state) => {
-    const p = experience.progress;
     const t = state.clock.elapsedTime;
-    const glow = beat(p, BEATS.ribbonGlow);
-    const open = easeInOutCubic(beat(p, BEATS.lidOpen));
+    const glow = getGlow();
+    const open = easeInOutCubic(getOpen());
     res.ribbon.emissiveIntensity = glow * (0.55 + Math.sin(t * 3) * 0.15) + open * 0.3;
     if (lid.current) {
       lid.current.position.set(0, H + open * 0.42, -open * 0.62);

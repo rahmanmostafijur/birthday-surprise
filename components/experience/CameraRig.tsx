@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import { getWorld, progressToCurveParam } from '@/lib/world';
-import { getSecretCameraKeys } from '@/lib/secretWorld';
+import { getCloseupCamera, getSecretCameraKeys } from '@/lib/secretWorld';
 import { CONSTELLATION_CAMERA, CONSTELLATION_DISTANCE, CONSTELLATION_PITCH } from '@/lib/constellation';
 import { experience } from '@/lib/store';
 
@@ -20,6 +20,10 @@ interface CameraRigProps {
 export function CameraRig({ portrait }: CameraRigProps) {
   const world = getWorld(portrait);
   const secretKeys = useMemo(() => getSecretCameraKeys(portrait), [portrait]);
+  const closeup = useMemo(() => {
+    const { pos, look } = getCloseupCamera(portrait);
+    return { pos: new Vector3(...pos), look: new Vector3(...look) };
+  }, [portrait]);
   const curves = useMemo(() => ({
     pos: new CatmullRomCurve3(world.cameraKeys.map((k) => new Vector3(...k.pos)), false, 'centripetal'),
     look: new CatmullRomCurve3(world.cameraKeys.map((k) => new Vector3(...k.look)), false, 'centripetal'),
@@ -41,6 +45,8 @@ export function CameraRig({ portrait }: CameraRigProps) {
       const s = progressToCurveParam(secretKeys, experience.secret.cam);
       curves.secretPos.getPoint(s, pos);
       curves.secretLook.getPoint(s, look);
+      pos.lerp(closeup.pos, experience.secret.closeup);
+      look.lerp(closeup.look, experience.secret.closeup);
     } else if (experience.constellation.active) {
       pos.set(...CONSTELLATION_CAMERA);
       look.copy(pos).add(CONSTELLATION_GAZE);

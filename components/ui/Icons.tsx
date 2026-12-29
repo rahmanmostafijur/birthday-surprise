@@ -39,11 +39,11 @@ export function GiftIcon() {
   );
 }
 
-export function CandleIcon() {
+export function MicIcon() {
   return (
     <Icon>
-      <path d="M9 11h6v9.5H9zM12 11V8.8M6 20.5h12" />
-      <path d="M12 2.5c1.7 1.9 2.1 2.9 2.1 3.9a2.1 2.1 0 0 1-4.2 0c0-1 .4-2 2.1-3.9z" fill="currentColor" fillOpacity="0.25" />
+      <path d="M12 3a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="currentColor" fillOpacity="0.25" />
+      <path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3.4M8.8 20.8h6.4" />
     </Icon>
   );
 }

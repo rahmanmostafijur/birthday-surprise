@@ -181,6 +181,21 @@
   filter: drop-shadow(0 1px 2px rgba(10, 3, 12, 0.95)) drop-shadow(0 2px 10px rgba(10, 3, 12, 0.9));
 }
 
+/* Over the cake's candles (placed by CandleProjector). */
+.candleTarget {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 11;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* ───────────── Golden keys ───────────── */
 .keyHotspot {
   position: fixed;
@@ -469,6 +484,32 @@
   pointer-events: auto;
   opacity: 0;
   visibility: hidden;
+}
+
+/* Over the gift box (placed by ScreenAnchor), so touching the box itself works too. */
+.secretGift {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 200px;
+  height: 230px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.secretGift:hover .goldPill {
+  filter: brightness(1.06);
 }
 
 .secretHeading {
@@ -778,8 +819,9 @@
 
   .secretCard {
     right: max(80px, env(safe-area-inset-right));
-    max-height: calc(100vh - 100px);
-    translate: 0 -38%;
+    top: 76px;
+    max-height: calc(100vh - 92px);
+    translate: none;
     font-size: 16px;
     line-height: 1.34;
   }

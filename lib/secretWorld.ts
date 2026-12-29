@@ -17,7 +17,16 @@ export const SECRET_LAYOUT = {
   keys: [0, 0.75, 12.4] as Vec3,
 } as const;
 
+/** Where the gift box stands: beside the photograph, or below it on tall screens. */
+export const getGiftSpot = (portrait: boolean): Vec3 => (portrait ? [0, -1.62, 0.4] : [2.45, -0.75, -1.8]);
+
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+/** The camera's place while she looks at nothing but the gift photograph (`experience.secret.closeup`). */
+export function getCloseupCamera(portrait: boolean): { pos: Vec3; look: Vec3 } {
+  const [x, y, z] = SECRET_LAYOUT.photo;
+  return { pos: add(SECRET_ORIGIN, [x, y, z + (portrait ? 9.7 : 6.7)]), look: add(SECRET_ORIGIN, [x, y, z]) };
+}
 
 /**
  * Camera keys along the secret path, keyed by `experience.secret.cam` (0..1):
